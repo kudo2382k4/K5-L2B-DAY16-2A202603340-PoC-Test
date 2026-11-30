@@ -97,11 +97,13 @@ def main():
     def run(*names):
         for n in names:
             log('chạy', n)
-            client.execute_cell(nb.cells[idx[n]], idx[n])
+            try:
+                client.execute_cell(nb.cells[idx[n]], idx[n])
+            finally:
+                nbformat.write(nb, RUN_NB)   # giữ output kể cả khi ô lỗi
             t = text_of(nb.cells[idx[n]]).strip()
             if t:
                 print(t, flush=True)
-        nbformat.write(nb, RUN_NB)
 
     with client.setup_kernel():
         run('Ô 1', 'Ô 2', 'Ô 3', 'Ô 4', 'Ô 5')
