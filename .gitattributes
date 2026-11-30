@@ -1,0 +1,2 @@
+# Giữ nguyên byte của danh sách khóa để sha256 của tệp trùng LOCK_HASH
+evidence/locked_lists.txt -text
