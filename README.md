@@ -168,11 +168,50 @@ Phân bố giấy phép ảnh, đọc từ thông tin ảnh chứ không phải 
 
 ### Đối chứng và kết quả
 
-[Nêu đối chứng, điều kiện so sánh, bảng kết quả, đơn vị đếm và đường dẫn tới bằng chứng. Ghi tử số và mẫu số với các tỷ lệ.]
+**Điều kiện so sánh.** Hai cách chọn cùng lấy K = 50 ảnh từ cùng pool 2.000 ảnh, xác minh bằng cùng một hàm `has_target_failure` (người nhỏ cao < 32 px, iscrowd=0, không có khung YOLO11n chạy cả ảnh với conf ≥ 0,30 khớp IoU ≥ 0,50). Đơn vị đếm là ảnh: ảnh có lỗi khi có ≥ 1 người nhỏ bị bỏ sót.
+
+- Baseline: lấy mẫu ngẫu nhiên, `random.Random(16).sample(pool, 50)`.
+- Proposed: SAHI-diff (ô `<SLICE>` px) + số khung người nhỏ độ tin cậy 0,05–0,30, lấy top 50. Không dùng nhãn.
+
+| Cách | Ảnh có lỗi / K | Tỷ lệ |
+| --- | --- | --- |
+| Baseline: ngẫu nhiên (seed 16) | `<a>` / 50 | `<2a>` % |
+| Proposed: SAHI-diff (ô `<SLICE>` px) | `<b>` / 50 | `<2b>` % |
+| Tỷ lệ nền toàn pool (tham khảo) | `<n>` / 2000 | `<n/20>` % |
+
+Chênh lệch: `<2(b − a)>` điểm phần trăm. Số ảnh trùng giữa hai danh sách: `<…>`.
+
+**Bằng chứng.**
+
+- `evidence/locked_lists.txt`: hai danh sách khóa trước khi mở nhãn pool. SHA-256 `<LOCK_HASH>`, thời điểm `<LOCK_TIME>`, commit khóa `<mã commit>`.
+- `evidence/selected.csv`: 100 dòng (50 baseline, 50 proposed) kèm `verified`.
+- `evidence/fig_*.jpg`: ảnh minh họa (xem mục dưới).
+- Output Ô 7 trong `day16_A.ipynb`: dòng tỷ lệ in ra trùng với bảng trên.
 
 ### Phân tích lỗi và bước tiếp theo
 
-[Mô tả ít nhất một ca sai hoặc một giới hạn của phương pháp. Nêu cách xử lý hoặc cách kiểm chứng tiếp.]
+**Kiểm tay 10 ảnh** (5 `verified=true`, 5 `verified=false`, mở bằng `coco_url`):
+
+| sample_id | verified | Mắt người thấy | Khớp? | Ghi chú |
+| --- | --- | --- | --- | --- |
+| `<coco-…>` | true | | | |
+| `<coco-…>` | false | | | |
+
+Kết quả: `<x>`/10 ảnh mắt người và script khớp.
+
+**Ảnh minh họa.** Xanh lá = người nhỏ theo nhãn gốc, đỏ = detector cả ảnh (conf ≥ 0,30), vàng = người SAHI thấy thêm.
+
+- Ca đúng: `evidence/fig_dung_<…>.jpg`, `<giải thích>`.
+- Ca sai: `evidence/fig_sai_<…>.jpg`, `<nguyên nhân: khung vàng là tượng/poster/bóng người không có nhãn; người có nhãn nhưng cao > 32 px; hoặc IoU sát 0,5>`.
+
+**Giới hạn.**
+
+- Chỉ một mô hình (YOLO11n, imgsz 640) và một kích thước ô SAHI.
+- IoU 0,50 khắt khe với khung chỉ vài pixel: lệch nhỏ cũng tính là bỏ sót.
+- Nhãn COCO có thể thiếu người rất nhỏ, nên một số ca "sai" có thể là nhãn thiếu.
+- K = 50 nhỏ, chênh lệch vài ảnh đã đổi tỷ lệ nhiều điểm phần trăm.
+
+**Bước tiếp theo.** Thử nhiều kích thước ô, `imgsz=1280`, IoU 0,3; kiểm tay thêm ảnh; dùng ảnh tìm được để fine-tune rồi đo lại trên pool mới.
 
 ### Demo và đóng góp
 
