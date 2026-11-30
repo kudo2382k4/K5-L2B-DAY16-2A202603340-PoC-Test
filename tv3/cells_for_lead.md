@@ -1,6 +1,6 @@
 # TV3 · Bàn giao cho Lead (Day 16 · Đề A)
 
-Đánh số ô theo `day16_A.ipynb` trên `main` (commit 0610dc5: Ô 1 → Ô 11).
+Đánh số ô theo `day16_A.ipynb` trên `main` (commit 3907f11: Ô 1 → Ô 11, có Ô 10b của TV2).
 
 ## 1. Ô 2 · đặt SLICE đã chốt
 
@@ -27,7 +27,7 @@ import inspect
 assert inspect.signature(sliced_pred).parameters['slice_size'].default is None, \
     'sliced_pred đang cố định kích thước ô lúc def: dùng Ô 4 bản mới trên main rồi chạy lại Ô 4!'
 assert SLICE == 320, f'SLICE={SLICE} khác giá trị đã chốt ở Ô 5 (320)'
-SPLIT_HASH = hashlib.sha256(('\n'.join(dev) + '|' + '\n'.join(pool)).encode()).hexdigest()
+# SPLIT_HASH đã tính ở Ô 3 (bản TV2 trên main)
 assert SPLIT_HASH == '8489bfd838ac442a4d247dba2e70346ae72928832dbd9b4d00da63a5e542cf60', \
     'Cách chia dev/pool khác bản TV2/TV3 đã kiểm: dừng, không chạy Ô 6'
 print({'SLICE': SLICE, 'OVERLAP': OVERLAP, 'CONF': CONF, 'IOU': IOU, 'SMALL_H': SMALL_H, 'LOW': LOW,
@@ -35,7 +35,7 @@ print({'SLICE': SLICE, 'OVERLAP': OVERLAP, 'CONF': CONF, 'IOU': IOU, 'SMALL_H': 
        'N_DEV': N_DEV, 'N_POOL': N_POOL, 'len(dev)': len(dev), 'len(pool)': len(pool), 'WEIGHTS': WEIGHTS})
 ```
 
-## 4. Ô 12 · demo, đặt sau Ô 10 (trước Ô 11 đóng gói)
+## 4. Ô 12 · demo, đặt sau Ô 10b (trước Ô 11 đóng gói)
 
 ```python
 # Ô 12 — Demo (TV3): SAHI thấy thêm người nhỏ mà bản cả ảnh bỏ sót

@@ -10,6 +10,7 @@ Thiết bị chạy: `mps` (Ô 4 tự chọn). Trọng số `yolo11n.pt` do Ultr
 
 ## Đối chiếu với notebook chung trên `main`
 - Ô 2–5 của `tv3_method.ipynb` khớp `day16_A.ipynb` (commit 0610dc5): cùng `SPLIT_SEED=2026`, `BASELINE_SEED=16`, `N_DEV=500`, `N_POOL=2000`, `CONF=0.30`, `IOU=0.50`, `SMALL_H=32`, `LOW=0.05`, `SLICE=320`, `OVERLAP=0.2`, `yolo11n.pt`; Ô 3 chia giống hệt.
+- Sau khi chạy, main có thêm Ô 1/Ô 3 bản TV2 (thêm assert và in SHA-256 cách chia, không đổi cách chia) và `GROUP_ID='2A202603340'` (bỏ tiền tố `NHOM-`). Hai thay đổi này không ảnh hưởng Ô 4–5, nên không chạy lại.
 - Trước khi chạy, TV3 đã chép bản sửa `sliced_pred(slice_size=None)` của Lead vào Ô 4 và dùng `GROUP_ID`/`CHECKED_BY` như trên main. Chỉ giữ thêm dòng `mps` (Ô 4) và ô thử Ô 4b.
 - SHA-256 cách chia dev/pool tính lại trên máy này: `8489bfd838ac442a4d247dba2e70346ae72928832dbd9b4d00da63a5e542cf60`, trùng số TV2 đưa ra. 5 ảnh baseline đầu (`random.Random(16).sample(pool, 50)`) cũng trùng: `000000216296.jpg`, `000000279541.jpg`, `000000287545.jpg`, `000000168330.jpg`, `000000247917.jpg`.
 
@@ -64,7 +65,7 @@ Precision của slice chọn cao hơn ngẫu nhiên trên dev: 26/30 (86,7%) so 
 
 **Môi trường.** «máy/GPU của runtime chính — Lead điền». TV3 đã chạy thử Ô 1 → Ô 5 trên MacBook (CPU/MPS) với python 3.13.7, ultralytics 8.4.222, sahi 0.14.1, torch 2.15.0 (dòng in ở Ô 1). Lead thay bằng dòng phiên bản in ở Ô 1 trên runtime chính. Trọng số `yolo11n.pt` do Ultralytics tải tự động.
 
-**Thứ tự chạy.** Notebook chung chạy Ô 1 → Ô 11 theo thứ tự, chèn Ô 5b ngay trước Ô 6 và Ô 12 (demo) sau Ô 10; xem `tv3/cells_for_lead.md`. Tham số ở Ô 2: `SPLIT_SEED=2026`, `BASELINE_SEED=16`, `N_DEV=500`, `N_POOL=2000`, `K=50`, `CONF=0.30`, `IOU=0.50`, `SMALL_H=32`, `LOW=0.05`, `SLICE=320`, `OVERLAP=0.2`. Đổi `SLICE` thì phải chạy lại Ô 2–4, và Ô 5b kiểm điều này trước khi khóa.
+**Thứ tự chạy.** Notebook chung chạy Ô 1 → Ô 11 theo thứ tự, chèn Ô 5b ngay trước Ô 6 và Ô 12 (demo) sau Ô 10b; xem `tv3/cells_for_lead.md`. Tham số ở Ô 2: `SPLIT_SEED=2026`, `BASELINE_SEED=16`, `N_DEV=500`, `N_POOL=2000`, `K=50`, `CONF=0.30`, `IOU=0.50`, `SMALL_H=32`, `LOW=0.05`, `SLICE=320`, `OVERLAP=0.2`. Đổi `SLICE` thì phải chạy lại Ô 2–4, và Ô 5b kiểm điều này trước khi khóa.
 
 **Chốt tham số trên dev (Ô 5).** Chỉ dùng nhãn 500 ảnh dev; tỷ lệ nền 65/500. precision@30: ngẫu nhiên 5/30; slice 256 26/30; slice 320 26/30; slice 480 26/30. Ba cỡ ô hòa nhau nên giữ `SLICE=320` (giá trị chốt trước khi xem dev). Chi tiết trong `tv3/TV3_ket_qua.md` và `tv3/tv3_method.ipynb`.
 
