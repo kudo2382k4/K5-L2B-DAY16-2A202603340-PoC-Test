@@ -368,14 +368,17 @@ from sahi.predict import get_sliced_prediction
 DEVICE = 'cuda:0' if torch.cuda.is_available() else 'cpu'
 yolo = YOLO(WEIGHTS)
 
-def full_pred(fnames):
+def full_pred(fnames, batch=16):
     """{file: [(x1,y1,x2,y2,conf), ...]} lớp person, giữ cả khung conf thấp."""
+    # Chạy theo lô nhỏ: truyền cả danh sách 500/2000 ảnh trong một lần gọi sẽ bị gom thành
+    # một lô lớn và hết bộ nhớ GPU (CUDA out of memory).
     out = {}
     paths = [str(IMG_DIR / f) for f in fnames]
-    for r in yolo.predict(paths, conf=0.01, iou=0.7, classes=[0], imgsz=640,
-                          device=DEVICE, stream=True, verbose=False):
-        out[Path(r.path).name] = [(*b, c) for b, c in
-                                  zip(r.boxes.xyxy.cpu().tolist(), r.boxes.conf.cpu().tolist())]
+    for i in range(0, len(paths), batch):
+        for r in yolo.predict(paths[i:i + batch], conf=0.01, iou=0.7, classes=[0], imgsz=640,
+                              device=DEVICE, verbose=False):
+            out[Path(r.path).name] = [(*b, c) for b, c in
+                                      zip(r.boxes.xyxy.cpu().tolist(), r.boxes.conf.cpu().tolist())]
     return out
 
 def hi(boxes):
