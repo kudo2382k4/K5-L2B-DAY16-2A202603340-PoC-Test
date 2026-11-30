@@ -110,7 +110,57 @@ Vì vậy, chọn K = 50 ảnh theo hai dấu hiệu này sẽ cho tỷ lệ ả
 
 ### Dữ liệu và quyền sử dụng
 
-[Nêu lý do chọn dữ liệu, cách chia tập, số mẫu hoặc số cảnh và những giới hạn. Ghi quyền của dữ liệu, nhãn và mô hình nếu dùng. Nếu tự thu dữ liệu, mô tả cách xin đồng ý, bảo vệ người tham gia và giới hạn quyền xem. Ghi rõ nguồn nếu dùng dữ liệu diễn cảnh hoặc mô phỏng.]
+**Lý do chọn dữ liệu.** Nhóm dùng COCO 2017 val (5.000 ảnh, [cocodataset.org](https://cocodataset.org), tệp `val2017.zip` và `instances_val2017.json` trong `annotations_trainval2017.zip`) vì ba lý do:
+- Có nhãn khung `person` nên xác minh được "người nhỏ bị bỏ sót" một cách tự động, theo cùng một quy tắc cho cả hai cách chọn.
+- Có nhiều người ở xa, kích thước nhỏ trong cảnh đường phố, thể thao và đám đông.
+- YOLO11n được huấn luyện trên COCO train2017, không dùng val2017, nên kết quả trên val2017 không bị lẫn dữ liệu huấn luyện.
+
+Ngày truy cập ghi trong cột `access_date` của `data_manifest.csv`.
+
+**Cách chia tập.**
+- Sắp xếp 5.000 tên file, xáo bằng `random.Random(2026)`. 500 ảnh đầu là **dev**: được mở nhãn, chỉ dùng để chốt kích thước ô SAHI. 2.000 ảnh tiếp theo là **pool**: kho ứng viên, coi như chưa gán nhãn. 2.500 ảnh còn lại không dùng.
+- Việc chia chỉ dựa vào tên file, chạy trước khi đọc nhãn. Nhóm không lọc pool theo "ảnh có người", vì muốn lọc như vậy phải đọc nhãn.
+- Dấu vân tay của cách chia (SHA-256 của danh sách dev và pool, in ở Ô 3) là `8489bfd838ac442a4d247dba2e70346ae72928832dbd9b4d00da63a5e542cf60`. Chạy lại ở bất kỳ máy nào cũng phải ra đúng chuỗi này.
+- Đơn vị đếm là ảnh. Mỗi ảnh COCO là một ảnh Flickr riêng và COCO không có mã cảnh, nên tách theo ảnh và ghi `group_id=unknown` trong manifest.
+- Manifest có một dòng cho mỗi ảnh xuất hiện trong `evidence/selected.csv`, `role=pool`, kèm URL gốc, giấy phép và checksum SHA-256 của ảnh.
+
+**Quyền của dữ liệu, nhãn và mô hình.**
+
+| Thành phần | Giấy phép / điều khoản | Cách dùng trong bài |
+| --- | --- | --- |
+| Ảnh COCO val2017 | Mỗi ảnh theo giấy phép Flickr ghi trong `images[].license`. COCO Consortium không sở hữu ảnh. | Học tập phi thương mại. Ảnh chỉ nằm trên Colab, không đưa lên GitHub. |
+| Nhãn `instances_val2017.json` | CC BY 4.0, COCO Consortium | Chỉ dùng để xác minh sau khi khóa danh sách, và để chốt tham số trên dev. |
+| YOLO11n (Ultralytics, `yolo11n.pt`) | AGPL-3.0 | Dùng nguyên trọng số đã huấn luyện sẵn, không sửa, không phân phối lại. |
+| SAHI | MIT | Thư viện suy luận cắt ô. |
+
+Phân bố giấy phép ảnh, đọc từ thông tin ảnh chứ không phải nhãn:
+
+| Giấy phép ảnh | dev | pool | `share_allowed` |
+| --- | ---: | ---: | --- |
+| CC BY-NC-SA 2.0 | 140 | 557 | `review` |
+| CC BY-NC 2.0 | 62 | 266 | `review` |
+| CC BY-NC-ND 2.0 | 147 | 546 | `review` |
+| CC BY 2.0 | 90 | 350 | `yes` |
+| CC BY-SA 2.0 | 35 | 173 | `yes` |
+| CC BY-ND 2.0 | 26 | 105 | `review` |
+| No known copyright restrictions | 0 | 3 | `yes` |
+| United States Government Work | 0 | 0 | `yes` |
+
+- Cả 8 giấy phép đều cho phép dùng học tập phi thương mại, nên mọi ảnh có `rights_status=allowed` và không ảnh nào bị `excluded`.
+- Ảnh minh họa có vẽ thêm khung bao, tức là bản đã chỉnh sửa và được đăng lại trong repo. Vì vậy nhóm chỉ dùng ảnh `share_allowed=yes`: CC BY, CC BY-SA, không giới hạn bản quyền, hoặc tác phẩm của chính phủ Mỹ.
+- Ảnh NC và ND được ghi `review` và không dùng làm minh họa. Với ND, lý do là giấy phép không cho đăng bản đã chỉnh sửa. Với NC, nhóm chưa chắc việc đăng công khai có hợp lệ hay không.
+- Pool có 526/2.000 ảnh (26,3%) được phép chia sẻ.
+- Nguồn, giấy phép và trang Flickr của từng ảnh minh họa ghi trong `evidence/fig_credits.md`, kèm ghi chú rằng nhóm đã vẽ thêm khung.
+- Người kiểm quyền: TV2. Bảng chi tiết: `docs/TV2_ban_giao.md`.
+
+**Người trong ảnh.** Nhóm không tự thu dữ liệu, không có người tham gia và không dùng dữ liệu diễn cảnh hay mô phỏng. Người trong ảnh COCO là người thật do người dùng Flickr chụp. Nhóm chỉ đếm khung bao, không nhận diện danh tính, và chỉ đăng lại ảnh có giấy phép cho phép.
+
+**Giới hạn.**
+- Nhãn COCO có thể thiếu người rất nhỏ. Một ảnh bị chấm `false` có thể vẫn có người nhỏ bị bỏ sót nhưng không có nhãn.
+- Ngưỡng "nhỏ" dùng chiều cao < 32 px. COCO định nghĩa vật nhỏ theo diện tích < 32², nên hai cách đếm không trùng hoàn toàn.
+- Không có mã cảnh. Hai ảnh cùng tác giả hoặc cùng sự kiện có thể nằm ở cả dev và pool.
+- COCO không lưu tên tác giả, và một số trang Flickr gốc đã bị xóa hoặc chuyển sang riêng tư, nên việc ghi tên tác giả phụ thuộc vào việc trang còn truy cập được.
+- Chỉ dùng 2.500/5.000 ảnh val2017 cho vừa thời gian lab.
 
 ### Cài đặt và chạy lại
 
