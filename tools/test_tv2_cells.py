@@ -28,7 +28,7 @@ IMG_DIR = ROOT / 'val2017'
 ANN     = ROOT / 'annotations' / 'instances_val2017.json'
 OUT     = Path(r"{out}")
 (OUT / 'evidence').mkdir(parents=True, exist_ok=True)
-GROUP_ID   = 'NHOM-TEST'
+GROUP_ID   = '2A202603340'
 CHECKED_BY = 'TV2-test'
 TODAY      = datetime.date.today().isoformat()
 SPLIT_SEED    = 2026
