@@ -164,7 +164,19 @@ Phân bố giấy phép ảnh, đọc từ thông tin ảnh chứ không phải 
 
 ### Cài đặt và chạy lại
 
-[Ghi phiên bản thư viện, lệnh hoặc thứ tự ô notebook, cấu hình và một bước có thể chạy lại khi demo.]
+**Môi trường của lần chạy chính thức (Lead).** `python 3.12.10 | ultralytics 8.4.223 | sahi 0.14.1 | torch 2.6.0+cu124 | GPU True`, máy Windows 11 với NVIDIA GeForce RTX 4050 Laptop GPU (dòng in ở Ô 1 của `day16_A_local_run.ipynb`). Lead chạy trên máy cục bộ thay cho Colab, bằng `tools/run_local.py`: mã các ô giữ nguyên như `day16_A.ipynb`, chỉ đổi đường dẫn `/content/coco` → `C:/tmp/day16/coco`. Trọng số `yolo11n.pt` do Ultralytics tải tự động. TV3 đã chạy thử Ô 1 → Ô 5 trên MacBook (CPU/MPS) với python 3.13.7, ultralytics 8.4.222, sahi 0.14.1, torch 2.15.0.
+
+**Thứ tự chạy.** Ô 1 → Ô 10b theo thứ tự (Ô 11 chỉ đóng gói; bản cục bộ chép kết quả thẳng vào repo). Tham số ở Ô 2: `SPLIT_SEED=2026`, `BASELINE_SEED=16`, `N_DEV=500`, `N_POOL=2000`, `K=50`, `CONF=0.30`, `IOU=0.50`, `SMALL_H=32`, `LOW=0.05`, `SLICE=320`, `OVERLAP=0.2`, `WEIGHTS='yolo11n.pt'`. Ô 3 chia theo tên file và in SHA-256 cách chia `8489bfd838ac442a4d247dba2e70346ae72928832dbd9b4d00da63a5e542cf60` (TV2, TV3 và Lead ra cùng chuỗi). Đổi `SLICE` thì phải chạy lại Ô 2 → 4.
+
+**Chốt tham số trên dev (Ô 5).** Chỉ dùng nhãn 500 ảnh dev; tỷ lệ nền 65/500 (13%). Quy tắc ghi trước khi chạy Ô 5 (commit bddc3b6): precision@30 cao nhất; hòa có 320 thì giữ 320. Kết quả lần chạy chính thức: ngẫu nhiên 5/30; slice 256: 26/30; slice 320: 26/30; slice 480: 25/30. 256 và 320 hòa nên giữ `SLICE=320`. Lần chạy thử của TV3 trên Mac ra cùng kết luận (26/30, 26/30, 26/30); số ảnh có SAHI-diff > 0 lệch 1 ảnh mỗi cỡ (57/46/21 trên Mac so với 58/47/20 trên GPU), do khác phần cứng.
+
+**Khóa danh sách (Ô 6).** Chạy trên 2.000 ảnh pool với `SLICE=320` hết khoảng 3 phút 50 giây (Ô 5: khoảng 2 phút 15 giây). SHA-256 `evidence/locked_lists.txt`: `08c5c2c309e91fa75955683beaceb748858fcfc8eeadd6d459f37348dca95956`, thời điểm 2026-11-30T17:48:11 (+07:00). Commit khóa bad77bb (17:48:12) được push lên origin trước khi Ô 7 mở nhãn pool (17:48:16); `.gitattributes` giữ nguyên byte của tệp để SHA-256 không đổi khi checkout.
+
+**Bước chạy lại khi demo.**
+1. Kiểm khóa: `shasum -a 256 evidence/locked_lists.txt` (Windows: `certutil -hashfile evidence\locked_lists.txt SHA256`) ra đúng chuỗi `08c5c2c3…95956` ở trên.
+2. Chạy Ô 2, Ô 3, rồi `random.Random(16).sample(pool, 50)`: ra đúng 50 dòng baseline trong `evidence/locked_lists.txt` (5 ảnh đầu: `000000216296.jpg`, `000000279541.jpg`, `000000287545.jpg`, `000000168330.jpg`, `000000247917.jpg`). Bước này không cần GPU.
+3. `python tools/check_manifest.py --images <thư mục val2017>`: in baseline 7/50, proposed 48/50 và `KẾT QUẢ: ĐẠT`.
+4. Chạy lại Ô 1 → Ô 6 trên cùng máy và cùng phiên bản thư viện sẽ cho cùng danh sách, vì mọi bước đều cố định seed hoặc tất định. Trên phần cứng khác, danh sách baseline vẫn trùng, nhưng điểm của detector có thể lệch nhẹ (như Ô 5 trên Mac so với GPU), nên vài ảnh proposed có thể khác và SHA-256 khác.
 
 ### Đối chứng và kết quả
 
