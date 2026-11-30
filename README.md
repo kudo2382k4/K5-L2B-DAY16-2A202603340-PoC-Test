@@ -151,7 +151,7 @@ Phân bố giấy phép ảnh, đọc từ thông tin ảnh chứ không phải 
 - Ảnh NC và ND được ghi `review` và không dùng làm minh họa. Với ND, lý do là giấy phép không cho đăng bản đã chỉnh sửa. Với NC, nhóm chưa chắc việc đăng công khai có hợp lệ hay không.
 - Pool có 526/2.000 ảnh (26,3%) được phép chia sẻ.
 - Nguồn, giấy phép và trang Flickr của từng ảnh minh họa ghi trong `evidence/fig_credits.md`, kèm ghi chú rằng nhóm đã vẽ thêm khung.
-- Người kiểm quyền: TV2. Bảng chi tiết: `docs/TV2_ban_giao.md`.
+- Người kiểm quyền: Nguyen Dinh Phu (TV2), trùng cột `rights_checked_by` trong manifest. Bảng chi tiết: `docs/TV2_ban_giao.md`.
 
 **Người trong ảnh.** Nhóm không tự thu dữ liệu, không có người tham gia và không dùng dữ liệu diễn cảnh hay mô phỏng. Người trong ảnh COCO là người thật do người dùng Flickr chụp. Nhóm chỉ đếm khung bao, không nhận diện danh tính, và chỉ đăng lại ảnh có giấy phép cho phép.
 

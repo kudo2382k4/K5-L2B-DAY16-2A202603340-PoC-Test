@@ -4,7 +4,7 @@ Theo sơ đồ bàn giao trong hướng dẫn: Ô 1, 3, 8 đã thử; bảng gi�
 
 | Sản phẩm | Ở đâu |
 | --- | --- |
-| Ô 1, Ô 3, Ô 8, Ô 10b | `docs/tv2_cells.ipynb` (mở trên Colab, chép từng ô sang `day16_A.ipynb`). Mã gốc: `tools/tv2_cells.py` |
+| Ô 1, Ô 3, Ô 8, Ô 10b | Lead đã chép vào `day16_A.ipynb` (commit `020e748`); TV2 đã đối chiếu, khớp từng chữ với `tools/tv2_cells.py`. Bản riêng: `docs/tv2_cells.ipynb` |
 | Bảng giấy phép | Mục 2 bên dưới |
 | Đoạn Dữ liệu và quyền sử dụng | Đã viết thẳng vào `README.md` |
 | Script rà manifest | `tools/check_manifest.py` |
@@ -18,11 +18,11 @@ Theo sơ đồ bàn giao trong hướng dẫn: Ô 1, 3, 8 đã thử; bảng gi�
 | Ô 8 | Sau Ô 7 | Báo lỗi nếu `CHECKED_BY` còn là `'Ten-thanh-vien'`; kiểm mọi ảnh đã chọn thuộc pool; in số ảnh `share_allowed=yes`. |
 | Ô 10b (mới) | Ngay sau Ô 10 | Ghi `evidence/fig_credits.md`: nguồn, giấy phép và trang Flickr của từng `fig_*.jpg`. |
 
-Ở Ô 2, đặt:
+Ô 2 trong `day16_A.ipynb` đã đặt (Lead, commit `020e748`):
 
 ```python
 GROUP_ID   = '2A202603340'      # mã nhóm học viên
-CHECKED_BY = 'Nguyen-Dinh-Phu'  # TV2 là người kiểm quyền
+CHECKED_BY = 'Nguyen Dinh Phu'  # TV2 là người kiểm quyền
 ```
 
 **Số để Lead so khi chạy Ô 3 trên runtime chính** (đã tính từ tên file và thông tin ảnh, không đọc nhãn):
