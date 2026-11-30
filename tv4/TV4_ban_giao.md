@@ -46,8 +46,13 @@ Chạy trên máy cục bộ (CPU), ultralytics 8.4.222, torch 2.15.0+cpu, `yolo
 - Cả hai kiểu nên đưa vào phần Giới hạn của README. Gợi ý thử IoU 0,3 ở bước tiếp theo là có cơ sở.
 - Không đổi tham số nào: định nghĩa đã chốt trong protocol, c4 chỉ để kiểm.
 
-## Sau mốc khóa (chưa làm được)
+## Sau mốc khóa (đã làm, sau commit khóa `bad77bb` và kết quả `e8f1df4`)
 
-- e2: chạy `python tools/check_manifest.py` (TV2) để kiểm `selected.csv`, rồi điền bảng trong README.
-- e3: kiểm tay 10 ảnh pool (5 true, 5 false), điền bảng trong README.
-- f2: viết Phân tích lỗi từ `fig_dung_*` và `fig_sai_*`.
+- e2: `check_manifest.py` ĐẠT. `selected.csv` khớp từng dòng với `locked_lists.txt`, baseline đúng seed 16, không có ảnh dev. Bảng kết quả đã điền trong README mục "Đối chứng và kết quả" (7/50 so với 48/50, +82,0 điểm, nền 250/2000).
+- e3: kiểm tay 10 ảnh pool, 10/10 khớp. Bảng nằm trong README mục "Phân tích lỗi".
+- f2: phân tích 4 ảnh `fig_*`. Hai ca sai của proposed đều do nhãn COCO thiếu người thật mà SAHI thấy; ảnh 570756 có một nhãn lỗi rộng 375 × 20 px.
+
+**Lead cần làm:**
+
+- Merge nhánh `tv4-danh-gia`.
+- `evidence/fig_credits.md` còn cột tác giả "(điền tay)". TV2 hoặc Lead cần điền trước khi nộp.
