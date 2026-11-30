@@ -183,47 +183,95 @@ Phân bố giấy phép ảnh, đọc từ thông tin ảnh chứ không phải 
 **Điều kiện so sánh.** Hai cách chọn cùng lấy K = 50 ảnh từ cùng pool 2.000 ảnh, xác minh bằng cùng một hàm `has_target_failure` (người nhỏ cao < 32 px, iscrowd=0, không có khung YOLO11n chạy cả ảnh với conf ≥ 0,30 khớp IoU ≥ 0,50). Đơn vị đếm là ảnh: ảnh có lỗi khi có ≥ 1 người nhỏ bị bỏ sót.
 
 - Baseline: lấy mẫu ngẫu nhiên, `random.Random(16).sample(pool, 50)`.
-- Proposed: SAHI-diff (ô `<SLICE>` px) + số khung người nhỏ độ tin cậy 0,05–0,30, lấy top 50. Không dùng nhãn.
+- Proposed: SAHI-diff (ô 320 px, chốt trên dev) + số khung người nhỏ độ tin cậy 0,05–0,30, lấy top 50. Không dùng nhãn.
 
-| Cách | Ảnh có lỗi / K | Tỷ lệ |
-| --- | --- | --- |
-| Baseline: ngẫu nhiên (seed 16) | `<a>` / 50 | `<2a>` % |
-| Proposed: SAHI-diff (ô `<SLICE>` px) | `<b>` / 50 | `<2b>` % |
-| Tỷ lệ nền toàn pool (tham khảo) | `<n>` / 2000 | `<n/20>` % |
+| Cách | Ảnh có lỗi / K | Tỷ lệ | Khoảng tin cậy 95% (Wilson) |
+| --- | --- | --- | --- |
+| Baseline: ngẫu nhiên (seed 16) | 7 / 50 | 14,0 % | 7,0–26,2 % |
+| Proposed: SAHI-diff (ô 320 px) | 48 / 50 | 96,0 % | 86,5–98,9 % |
+| Tỷ lệ nền toàn pool (tham khảo) | 250 / 2000 | 12,5 % | |
 
-Chênh lệch: `<2(b − a)>` điểm phần trăm. Số ảnh trùng giữa hai danh sách: `<…>`.
+- Chênh lệch: **+82,0 điểm phần trăm** (48/50 so với 7/50). Hai khoảng tin cậy không chồng nhau.
+- Baseline 14,0 % gần tỷ lệ nền 12,5 %, đúng như kỳ vọng với mẫu ngẫu nhiên.
+- Số ảnh trùng giữa hai danh sách: 1.
+- Trong pool có 195 ảnh có SAHI-diff > 0, nhiều hơn K = 50, nên cả 50 ảnh proposed đều được chọn theo tiêu chí ①, không phải lấp theo tên file.
 
 **Bằng chứng.**
 
-- `evidence/locked_lists.txt`: hai danh sách khóa trước khi mở nhãn pool. SHA-256 `<LOCK_HASH>`, thời điểm `<LOCK_TIME>`, commit khóa `<mã commit>`.
+- `evidence/locked_lists.txt`: hai danh sách khóa trước khi mở nhãn pool. SHA-256 `08c5c2c309e91fa75955683beaceb748858fcfc8eeadd6d459f37348dca95956`, thời điểm 2026-11-30T17:48:11, commit khóa `bad77bb` ("Lock selection lists before opening pool labels"). Commit kết quả `e8f1df4` có sau commit khóa.
 - `evidence/selected.csv`: 100 dòng (50 baseline, 50 proposed) kèm `verified`.
-- `evidence/fig_*.jpg`: ảnh minh họa (xem mục dưới).
-- Output Ô 7 trong `day16_A.ipynb`: dòng tỷ lệ in ra trùng với bảng trên.
+- `evidence/fig_*.jpg`: ảnh minh họa (xem mục dưới); nguồn và giấy phép trong `evidence/fig_credits.md`.
+- Output Ô 6, Ô 7 trong `day16_A_local_run.ipynb`: SHA-256 và dòng tỷ lệ in ra trùng với bảng trên.
+
+**TV4 kiểm lại độc lập (e2).**
+
+- `python tools/check_manifest.py`: ĐẠT.
+- Thứ tự và rank trong `selected.csv` khớp từng dòng với `locked_lists.txt`.
+- 50 ảnh baseline đúng bằng `random.Random(16).sample(pool, 50)`.
+- Không có ảnh dev nào trong hai danh sách.
+- `verified` viết thường.
 
 ### Phân tích lỗi và bước tiếp theo
 
-**Kiểm tay 10 ảnh** (5 `verified=true`, 5 `verified=false`, mở bằng `coco_url`):
+**Kiểm tay 10 ảnh pool (e3).**
 
-| sample_id | verified | Mắt người thấy | Khớp? | Ghi chú |
+- Chọn 5 ảnh `verified=true` (3 proposed đầu, 2 baseline đầu) và 5 ảnh `verified=false` (2 ca sai duy nhất của proposed, 3 baseline đầu).
+- TV4 chạy lại YOLO11n trên CPU và vẽ khung để xem bằng mắt.
+- 10/10 ảnh cho cùng `verified` như `selected.csv`.
+
+| sample_id | Cách, hạng | verified | Mắt người thấy | Khớp? |
 | --- | --- | --- | --- | --- |
-| `<coco-…>` | true | | | |
-| `<coco-…>` | false | | | |
+| [coco-254814](http://images.cocodataset.org/val2017/000000254814.jpg) | proposed 1 | true | Ngã tư đông xe máy; 6 người nhỏ có nhãn (20–30 px), mô hình bỏ sót cả 6 | Có |
+| [coco-509014](http://images.cocodataset.org/val2017/000000509014.jpg) | proposed 2 | true | Bãi trượt tuyết; 3 người ở xa (8–30 px) bị bỏ sót | Có |
+| [coco-39405](http://images.cocodataset.org/val2017/000000039405.jpg) | proposed 3 | true | Khán giả trên khán đài tennis; 9/9 người nhỏ có nhãn bị bỏ sót | Có |
+| [coco-133819](http://images.cocodataset.org/val2017/000000133819.jpg) | baseline 16 | true | Hành khách sau kính xe buýt và người đi bộ bị che một phần; 6 người bỏ sót | Có |
+| [coco-5586](http://images.cocodataset.org/val2017/000000005586.jpg) | baseline 17 | true | Khán giả tennis (6–20 px); 9/9 người nhỏ bị bỏ sót | Có |
+| [coco-151480](http://images.cocodataset.org/val2017/000000151480.jpg) | proposed 29 | false | Sân bóng chày; không có người < 32 px trong nhãn | Có |
+| [coco-301135](http://images.cocodataset.org/val2017/000000301135.jpg) | proposed 34 | false | Phố Paris; 1 người nhỏ có nhãn và đã được phát hiện | Có |
+| [coco-216296](http://images.cocodataset.org/val2017/000000216296.jpg) | baseline 1 | false | Sân tennis, 3 người lớn, đều được phát hiện | Có |
+| [coco-279541](http://images.cocodataset.org/val2017/000000279541.jpg) | baseline 2 | false | Quầy pizza, 1 người bị cắt khung, đã được phát hiện | Có |
+| [coco-287545](http://images.cocodataset.org/val2017/000000287545.jpg) | baseline 3 | false | Hươu cao cổ, không có người | Có |
 
-Kết quả: `<x>`/10 ảnh mắt người và script khớp.
+Kết quả: 10/10 ảnh mắt người và script khớp. Trên 5 ảnh dev ở bước c4 (`tv4/TV4_ban_giao.md`), 4/5 là bỏ sót thật; ca còn lại là khung lệch có IoU 0,36.
 
 **Ảnh minh họa.** Xanh lá = người nhỏ theo nhãn gốc, đỏ = detector cả ảnh (conf ≥ 0,30), vàng = người SAHI thấy thêm.
 
-- Ca đúng: `evidence/fig_dung_<…>.jpg`, `<giải thích>`.
-- Ca sai: `evidence/fig_sai_<…>.jpg`, `<nguyên nhân: khung vàng là tượng/poster/bóng người không có nhãn; người có nhãn nhưng cao > 32 px; hoặc IoU sát 0,5>`.
+- Ca đúng `evidence/fig_dung_coco-364884.jpg`:
+  - Khán giả hai bên lòng máng trượt tuyết, chỉ cao vài chục pixel.
+  - Cả ảnh chỉ báo 1 người. SAHI (ô 320 px) thấy thêm nhiều khung vàng trùng với khung xanh của nhãn.
+- Ca đúng `evidence/fig_dung_coco-570756.jpg`:
+  - Người đứng xa trên bãi biển, cao dưới 20 px, nằm dưới các con diều. Mô hình chỉ báo 4 người ở gần.
+  - Lưu ý: ảnh này có một nhãn person lỗi rộng 375 × 20 px bao cả nhóm người (iscrowd=0), nên cũng bị tính là "người nhỏ".
+  - Bỏ nhãn này đi, ảnh vẫn có lỗi vì còn nhiều người nhỏ có nhãn khác bị bỏ sót.
+- Ca sai `evidence/fig_sai_coco-151480.jpg`:
+  - Khung vàng là khán giả thật đứng sau rào sân bóng chày, nhưng COCO không gán nhãn họ.
+  - Mọi người có nhãn đều cao ≥ 32 px, nên ảnh bị tính là không có lỗi.
+  - SAHI không nhìn nhầm. Nguyên nhân là **nhãn thiếu**.
+- Ca sai `evidence/fig_sai_coco-301135.jpg`:
+  - Khung vàng là người đi bộ và người ngồi trong ô tô ở cuối phố (xem phóng to). Đây là người thật nhưng không có nhãn.
+  - Người nhỏ duy nhất có nhãn đã được bản cả ảnh phát hiện.
+  - Nguyên nhân cũng là nhãn thiếu.
+
+Như vậy cả 2/50 ca sai của proposed đều do nhãn COCO thiếu người nhỏ, không phải SAHI thấy nhầm vật thể khác. Điều này không làm tăng con số 48/50: nhóm vẫn báo đúng theo quy tắc xác minh đã khóa.
 
 **Giới hạn.**
 
-- Chỉ một mô hình (YOLO11n, imgsz 640) và một kích thước ô SAHI.
-- IoU 0,50 khắt khe với khung chỉ vài pixel: lệch nhỏ cũng tính là bỏ sót.
-- Nhãn COCO có thể thiếu người rất nhỏ, nên một số ca "sai" có thể là nhãn thiếu.
-- K = 50 nhỏ, chênh lệch vài ảnh đã đổi tỷ lệ nhiều điểm phần trăm.
+- Chỉ một mô hình (YOLO11n, imgsz 640) và một kích thước ô SAHI (320 px).
+- IoU 0,50 khắt khe với khung chỉ vài pixel. Ảnh dev 45596: mô hình có thấy người nhưng khung lệch (IoU 0,36) vẫn bị tính là bỏ sót.
+- Nhãn COCO không đầy đủ:
+  - Thiếu người nhỏ trong đám đông (2 ca sai ở trên).
+  - Có nhãn lỗi (khung 375 × 20 px ở ảnh 570756, khung 3,9 px ở ảnh dev 19109).
+  - Vì vậy kết quả đo theo nhãn, không hẳn theo thực tế.
+- K = 50 nhỏ, khoảng tin cậy rộng: baseline 7–26 %, proposed 87–99 %. Chênh lệch lớn nên kết luận "proposed tốt hơn ngẫu nhiên" vẫn đứng, nhưng con số +82 điểm chưa chính xác đến từng điểm.
+- Nhiều ảnh proposed là cảnh đám đông (khán đài, đường phố). Phương pháp có thể thiên về loại cảnh này hơn là người nhỏ đứng riêng lẻ.
+- TV4 kiểm lại trên CPU; runtime chính của Lead chạy trên máy khác. Trên 10 ảnh đã kiểm, kết quả trùng nhau.
 
-**Bước tiếp theo.** Thử nhiều kích thước ô, `imgsz=1280`, IoU 0,3; kiểm tay thêm ảnh; dùng ảnh tìm được để fine-tune rồi đo lại trên pool mới.
+**Bước tiếp theo.**
+
+- Thử IoU 0,3 hoặc tiêu chí "tâm khung nằm trong khung nhãn" để tách ca khung lệch khỏi ca bỏ sót thật.
+- Thử nhiều kích thước ô cùng lúc, và `imgsz=1280` cho bản cả ảnh.
+- Kiểm tay thêm ảnh đám đông để ước lượng tỷ lệ nhãn thiếu.
+- Dùng các ảnh tìm được để fine-tune YOLO11n rồi đo lại trên một pool mới (seed khác).
 
 ### Demo và đóng góp
 
