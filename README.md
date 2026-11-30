@@ -275,4 +275,27 @@ Như vậy cả 2/50 ca sai của proposed đều do nhãn COCO thiếu người
 
 ### Demo và đóng góp
 
-[Ghi mỗi thành viên làm gì, bước đã demo và lời giải thích một ca sai. Nếu có thử thách bổ sung, dẫn tới phần minh chứng.]
+**Đóng góp.** Tên theo tài khoản commit; chi tiết xem `git log`.
+
+| Thành viên | Vai trò | Đóng góp chính | Minh chứng |
+| --- | --- | --- | --- |
+| kudo2382k4 | Lead | Thiết kế protocol; notebook chung `day16_A.ipynb`; mục Vấn đề và nghiên cứu; ghép các ô của TV2; sửa 2 lỗi trong notebook (`SLICE` bị cố định khi khai báo hàm; hết bộ nhớ GPU khi truyền cả danh sách ảnh); chạy bản chính thức trên GPU bằng `tools/run_local.py` với quy tắc chọn `SLICE` ghi trước; khóa danh sách; đối chiếu tác giả ảnh trên Flickr; rà và merge các nhánh; nộp bài | commit `a3465e5`, `bddc3b6`, `5519205`, `bad77bb` (khóa), `e8f1df4` (kết quả); `evidence/fig_credits.md` |
+| Nguyen Dinh Phu | TV2 · Dữ liệu và quyền | Bảng giấy phép COCO val2017; mục Dữ liệu và quyền sử dụng; soạn và thử Ô 1, 3, 8, 10b; SHA-256 cách chia để đối chiếu; script `tools/check_manifest.py` | `docs/TV2_ban_giao.md`, `tools/` |
+| LeVinhKhai | TV3 · Phương pháp | Thử YOLO11n + SAHI trên dev (Mac) và chốt `SLICE = 320` độc lập; mục Cài đặt và chạy lại; tự kiểm 8 điểm sau khi khóa; kịch bản demo | `tv3/TV3_ket_qua.md`, `tv3/tv3_method.ipynb` |
+| 11thanh2233 | TV4 · Đánh giá | Kiểm logic xác minh trên 5 ảnh dev; mục Đối chứng và kết quả (kèm khoảng tin cậy Wilson); kiểm tay 10 ảnh pool; mục Phân tích lỗi | `tv4/TV4_ban_giao.md` |
+
+**Bước đã demo** (chạy thử trên máy Lead ngày 2026-11-30, chạy lại được trước người chấm):
+
+1. Kiểm khóa: `sha256sum evidence/locked_lists.txt` (Windows: `certutil -hashfile evidence\locked_lists.txt SHA256`) ra `08c5c2c309e91fa75955683beaceb748858fcfc8eeadd6d459f37348dca95956`, trùng output Ô 6 và `submission.json`. Commit khóa `bad77bb` (17:48:12) có trước commit kết quả `e8f1df4`; quy tắc chọn `SLICE` (commit `bddc3b6`) có trước cả hai.
+2. Tái tạo baseline chỉ từ tên file: xáo 5.000 tên file theo seed 2026, lấy `random.Random(16).sample(pool, 50)` → trùng đúng 50 dòng baseline trong `evidence/locked_lists.txt` (3 ảnh đầu `000000216296.jpg`, `000000279541.jpg`, `000000287545.jpg`). Không cần GPU, không đọc nhãn.
+3. `python tools/check_manifest.py --images <thư mục val2017>` → `manifest: 99 dòng`, `baseline: 7/50`, `proposed: 48/50`, `KẾT QUẢ: ĐẠT` (kể cả checksum ảnh gốc).
+4. Mở `evidence/fig_dung_coco-364884.jpg`: bản cả ảnh chỉ báo 1 người (khung đỏ) trong khi khán đài có nhiều người nhỏ có nhãn (khung xanh lá); SAHI thấy thêm nhiều người (khung vàng). Kịch bản nói 1 phút: `tv3/TV3_ket_qua.md`.
+
+**Giải thích một ca sai** (`evidence/fig_sai_coco-301135.jpg`, proposed hạng 34, `verified=false`): ảnh được xếp cao vì SAHI thấy một số người nhỏ ở cuối phố mà bản cả ảnh không báo (khung vàng). Phóng to thì đó là người thật, ví dụ một người đứng ở cửa hàng và hai người sau chiếc ô tô. Nhưng COCO không gán nhãn họ, còn người nhỏ duy nhất có nhãn trong ảnh đã được bản cả ảnh phát hiện, nên theo quy tắc xác minh đã khóa ảnh bị tính là không có lỗi. Phương pháp không thấy nhầm; nguyên nhân là nhãn thiếu. Nhóm vẫn báo 48/50 theo đúng quy tắc, và ghi giới hạn này ở mục Phân tích lỗi.
+
+**Phần làm thêm.**
+
+- Quy tắc chọn tham số được commit trước khi chạy Ô 5, và commit khóa được push trước khi mở nhãn pool (script dừng nếu push lỗi): `tools/run_local.py`.
+- Ba thành viên tính lại độc lập SHA-256 cách chia dev/pool và ra cùng chuỗi `8489bfd8…cf60`; TV3 chốt `SLICE` độc lập trên phần cứng khác và ra cùng kết luận.
+- Khoảng tin cậy 95% cho hai tỷ lệ và kiểm tay 10 ảnh pool (10/10 khớp): mục Đối chứng và kết quả, Phân tích lỗi.
+- Nguồn và giấy phép từng ảnh minh họa được đối chiếu trên Flickr: `evidence/fig_credits.md`.
