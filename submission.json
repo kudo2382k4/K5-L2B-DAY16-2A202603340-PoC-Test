@@ -1,22 +1,22 @@
 {
   "schema": "day16-codex-v1",
-  "group_id": "",
+  "group_id": "NHOM-XX",
   "track": "A",
   "status": "draft",
   "protocol": {
-    "pool": "",
+    "pool": "coco-val2017-pool2000-seed2026",
     "evaluation_unit": "image",
     "baseline": {
-      "name": "",
-      "seed": null
+      "name": "Lấy mẫu ngẫu nhiên",
+      "seed": 16
     },
     "proposed": {
-      "name": "",
+      "name": "SAHI-diff (320px) + khung người nhỏ độ tin cậy 0.05-0.30",
       "seed": null
     },
-    "split_rule": "",
-    "verification_rule": "",
-    "k": null,
-    "target_failure": ""
+    "split_rule": "Xáo 5000 ảnh val2017 theo seed 2026: 500 ảnh đầu là dev (chốt kích thước ô), 2000 ảnh kế tiếp là pool. Mỗi ảnh COCO là một cảnh riêng nên tách theo ảnh.",
+    "verification_rule": "Khóa 2 danh sách (evidence/locked_lists.txt, ghi SHA-256 và thời điểm khóa) rồi mới mở nhãn COCO. Detector yolo11n.pt chạy cả ảnh imgsz 640, ngưỡng tin cậy 0.30, IoU 0.50.",
+    "k": 50,
+    "target_failure": "Ảnh có ít nhất một người (COCO person, iscrowd=0) cao dưới 32 px mà yolo11n.pt chạy cả ảnh ở ngưỡng tin cậy 0.30 không có khung nào khớp IoU ≥ 0.50."
   }
 }

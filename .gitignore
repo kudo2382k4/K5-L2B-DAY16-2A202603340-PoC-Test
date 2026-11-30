@@ -1,0 +1,10 @@
+# Dữ liệu COCO và trọng số mô hình không đưa lên repo
+coco/
+data/
+*.zip
+*.pt
+
+# Môi trường và tệp tạm
+.venv/
+__pycache__/
+.ipynb_checkpoints/

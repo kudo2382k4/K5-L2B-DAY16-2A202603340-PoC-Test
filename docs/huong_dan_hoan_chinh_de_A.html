@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Day 16 Đề A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --surface-2:#efede7; --ink:#1d2329; --ink-2:#55606b; --line:#dcd8cf;
+  --accent:#1b3a57; --accent-ink:#ffffff; --link:#1a5fb4;
+  --warn:#b4471f; --warn-bg:#fbeee7; --ok:#2f6b3f; --ok-bg:#e8f2ea; --note:#1a5fb4; --note-bg:#e9f0fb;
+  --code-bg:#16181d; --code-ink:#e6e6e6;
+  --c1:#1a5fb4; --c2:#8a5a1f; --c3:#6b3f8a; --c4:#2f6b3f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181c; --surface:#1c2227; --surface-2:#242b31; --ink:#e7e9ea; --ink-2:#a3adb6; --line:#333c44;
+    --accent:#9cc3e6; --accent-ink:#0f1a24; --link:#9cc3e6;
+    --warn:#f0a07c; --warn-bg:#3a241a; --ok:#8fd0a0; --ok-bg:#1d3324; --note:#9cc3e6; --note-bg:#1b2a3a;
+    --code-bg:#0e1013; --code-ink:#e6e6e6;
+    --c1:#8db8ec; --c2:#e0b06a; --c3:#c39be0; --c4:#8fd0a0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181c; --surface:#1c2227; --surface-2:#242b31; --ink:#e7e9ea; --ink-2:#a3adb6; --line:#333c44;
+  --accent:#9cc3e6; --accent-ink:#0f1a24; --link:#9cc3e6;
+  --warn:#f0a07c; --warn-bg:#3a241a; --ok:#8fd0a0; --ok-bg:#1d3324; --note:#9cc3e6; --note-bg:#1b2a3a;
+  --code-bg:#0e1013; --code-ink:#e6e6e6;
+  --c1:#8db8ec; --c2:#e0b06a; --c3:#c39be0; --c4:#8fd0a0;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 "Be Vietnam Pro",system-ui,"Segoe UI",sans-serif}
+a{color:var(--link)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+code{font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+pre{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:16px;overflow-x:auto;font-size:12.8px;line-height:1.55;margin:10px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.copy{position:absolute;top:8px;right:8px;background:#2f3440;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.copy:hover{background:#454c5c}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 80px}
+header.hero{background:var(--accent);color:var(--accent-ink);padding:36px 0 30px}
+header.hero .eyebrow{letter-spacing:.14em;font-weight:600;font-size:12px;opacity:.8;text-transform:uppercase}
+header.hero h1{margin:6px 0 10px;font-size:clamp(24px,4vw,36px);line-height:1.2}
+header.hero p{margin:0;max-width:760px;opacity:.92}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav.toc a{flex:none;color:var(--ink-2);text-decoration:none;font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+nav.toc a:hover{color:var(--ink);border-color:var(--ink-2)}
+h2{font-size:23px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:22px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}
+.box{border-radius:8px;padding:12px 16px;margin:14px 0;border-left:4px solid}
+.box.warn{background:var(--warn-bg);border-color:var(--warn)} .box.warn b.h{color:var(--warn)}
+.box.ok{background:var(--ok-bg);border-color:var(--ok)}
+.box.note{background:var(--note-bg);border-color:var(--note)}
+.small{font-size:13.5px;color:var(--ink-2)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+table.wide{min-width:780px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+tr:last-child td{border-bottom:0}
+th{background:var(--surface-2);font-weight:600}
+tr.lock td{background:var(--warn-bg)}
+td.t{white-space:nowrap;font-weight:600}
+.pill{display:inline-block;border-radius:6px;padding:0 8px;font-size:12.5px;font-weight:600;color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);vertical-align:middle}
+.step{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:0 8px;font-size:13px;font-weight:600;margin-right:6px;vertical-align:middle}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.member{border-top:4px solid var(--mc);margin:0}
+.member input{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin:6px 0}
+.member .role{font-weight:600;color:var(--mc)}
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--mc);width:0;transition:width .3s}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.filters button,.btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.phase{margin:22px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.phase .time{font-weight:700;color:var(--accent)}
+.phase .name{font-weight:600}
+.task{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--mc);border-radius:10px;padding:12px 14px;margin:8px 0;display:grid;grid-template-columns:24px 1fr;gap:10px}
+.task.done{opacity:.55}
+.task.done .ttl{text-decoration:line-through}
+.task input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--mc)}
+.task .who{font-size:12px;font-weight:600;color:var(--mc);text-transform:uppercase;letter-spacing:.06em}
+.task .ttl{font-weight:600}
+.task ul{margin:6px 0 4px;padding-left:20px}
+.task .out{font-size:13px;color:var(--ink-2);margin-top:4px}
+.task .out b{color:var(--ink)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.flow .card{font-size:14px;margin:0}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
+.checklist label:last-child{border-bottom:0}
+.checklist input{margin-top:5px;accent-color:var(--accent)}
+.qa dt{font-weight:600;margin-top:14px}
+.qa dd{margin:4px 0 0 0;color:var(--ink-2)}
+.cell-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.cell-head h3{margin:0}
+footer{margin-top:40px;color:var(--ink-2);font-size:13px}
+.flow-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.flowsvg{display:block;width:100%;min-width:560px;max-width:780px;margin:14px auto 6px;
+  --run-bg:#EEEDFE;--run-line:#534AB7;--run-ink:#3C3489;--run-sub:#534AB7;
+  --par-bg:#F1EFE8;--par-line:#5F5E5A;--par-ink:#444441;--par-sub:#5F5E5A;
+  --lock-bg:#FAECE7;--lock-line:#993C1D;--lock-ink:#712B13;--lock-sub:#993C1D}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .flowsvg{
+  --run-bg:#3C3489;--run-line:#AFA9EC;--run-ink:#EEEDFE;--run-sub:#CECBF6;
+  --par-bg:#444441;--par-line:#B4B2A9;--par-ink:#F1EFE8;--par-sub:#D3D1C7;
+  --lock-bg:#712B13;--lock-line:#F0997B;--lock-ink:#FAECE7;--lock-sub:#F5C4B3}}
+:root[data-theme="dark"] .flowsvg{
+  --run-bg:#3C3489;--run-line:#AFA9EC;--run-ink:#EEEDFE;--run-sub:#CECBF6;
+  --par-bg:#444441;--par-line:#B4B2A9;--par-ink:#F1EFE8;--par-sub:#D3D1C7;
+  --lock-bg:#712B13;--lock-line:#F0997B;--lock-ink:#FAECE7;--lock-sub:#F5C4B3}
+.flowsvg text{font-family:"Be Vietnam Pro",system-ui,sans-serif;dominant-baseline:central}
+.flowsvg .tt{font-size:14px;font-weight:600}
+.flowsvg .tsub{font-size:12px}
+.flowsvg .run rect{fill:var(--run-bg);stroke:var(--run-line);stroke-width:.75}
+.flowsvg .run .tt{fill:var(--run-ink)} .flowsvg .run .tsub{fill:var(--run-sub)}
+.flowsvg .par rect{fill:var(--par-bg);stroke:var(--par-line);stroke-width:.75}
+.flowsvg .par .tt{fill:var(--par-ink)} .flowsvg .par .tsub{fill:var(--par-sub)}
+.flowsvg .lock rect{fill:var(--lock-bg);stroke:var(--lock-line);stroke-width:1.2}
+.flowsvg .lock .tt{fill:var(--lock-ink)} .flowsvg .lock .tsub{fill:var(--lock-sub)}
+.flowsvg .frame{fill:none;stroke:var(--line);stroke-dasharray:4 4}
+.flowsvg .plabel{fill:var(--ink-2);font-size:12px}
+.flowsvg .arr{fill:none;stroke:var(--ink-2);stroke-width:1.5}
+.flowsvg marker path{fill:none;stroke:var(--ink-2)}
+@media print{nav.toc,.filters,.btn,.copy{display:none}.task,pre{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap" style="padding-bottom:0">
+    <div class="eyebrow">Day 16 · Đề A · Nhóm 4 người · Google Colab GPU T4</div>
+    <h1>Tìm thêm ảnh có người nhỏ bị mô hình bỏ sót</h1>
+    <p>Bản hợp nhất: thiết kế thí nghiệm, phân công từng người theo mốc thời gian, toàn bộ code notebook theo ô, cách khóa danh sách, viết báo cáo và nộp bài. Đánh dấu việc đã xong ngay trên trang; tiến độ lưu trên trình duyệt của bạn.</p>
+  </div>
+</header>
+<nav class="toc">
+  <a href="#de">1 · Đề bài</a><a href="#thietke">2 · Thiết kế</a><a href="#doi">3 · Đội hình</a><a href="#lich">4 · Lịch 120'</a>
+  <a href="#viec">5 · Việc từng người</a><a href="#nb">6 · Notebook từng ô</a><a href="#baocao">7 · Báo cáo</a>
+  <a href="#nop">8 · Nộp bài</a><a href="#loi">9 · Lỗi hay gặp</a><a href="#check">10 · Checklist</a><a href="#demo">11 · Demo</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ 1 ============ -->
+<h2 id="de">1. Đề yêu cầu gì</h2>
+<p>Tìm thêm những ảnh có <b>người nhỏ</b> mà mô hình phát hiện người <b>bỏ sót</b>, rồi chứng minh cách tìm của nhóm hiệu quả hơn <b>chọn ngẫu nhiên</b>.</p>
+<div class="table-wrap"><table>
+<tr><th style="width:200px">Tệp nộp</th><th>Nội dung</th></tr>
+<tr><td><code>submission.json</code></td><td>Mã nhóm, <code>status</code>, mục <code>protocol</code>. Giữ nguyên <code>schema = day16-codex-v1</code> và <code>track = A</code>.</td></tr>
+<tr><td><code>data_manifest.csv</code></td><td>Mỗi ảnh có trong bảng minh chứng là một dòng: nguồn, giấy phép, quyền, checksum, <code>role</code>.</td></tr>
+<tr><td><code>evidence/selected.csv</code></td><td>K ảnh <code>baseline</code> và K ảnh <code>proposed</code>, kèm <code>verified</code> (true/false).</td></tr>
+<tr><td><code>README.md</code></td><td>Phần “Khung báo cáo nộp bài” với 6 mục, viết bằng nội dung thật.</td></tr>
+</table></div>
+<div class="box warn"><b class="h">Năm luật không được vi phạm</b>
+<ol style="margin:6px 0 0;padding-left:20px">
+<li>Hai cách chọn <b>cùng K ảnh</b> từ <b>cùng một pool</b>.</li>
+<li>Tập <b>dev</b> (để phát triển phương pháp) <b>tách riêng</b> khỏi pool.</li>
+<li><b>Chỉ mở nhãn pool sau khi đã khóa danh sách</b>. Không lọc pool theo “ảnh có người” vì muốn lọc phải đọc nhãn.</li>
+<li>Báo tỷ lệ với <b>tử số/mẫu số</b> và chênh lệch theo <b>điểm phần trăm</b>.</li>
+<li>Minh họa <b>≥ 3 ảnh</b> cả đúng lẫn sai, bằng ảnh <b>có quyền chia sẻ</b>.</li>
+</ol></div>
+
+<!-- ============ 2 ============ -->
+<h2 id="thietke">2. Thiết kế thí nghiệm (chốt trước khi chạy)</h2>
+<div class="table-wrap"><table class="wide">
+<tr><th style="width:150px">Thành phần</th><th>Lựa chọn</th><th>Lý do</th></tr>
+<tr><td>Dữ liệu</td><td>COCO 2017 <code>val2017</code> (5.000 ảnh)</td><td>Có nhãn khung <code>person</code> nên xác minh được. Nhãn CC BY 4.0; ảnh theo giấy phép Flickr ghi trên từng ảnh.</td></tr>
+<tr><td>Mô hình bị kiểm tra</td><td>YOLO11n (Ultralytics), chạy cả ảnh, <code>imgsz=640</code></td><td>Nhẹ, nhanh, hay bỏ sót người nhỏ nên lỗi đủ nhiều để đo. Huấn luyện trên train2017, không dùng val2017.</td></tr>
+<tr><td>Người nhỏ</td><td>Khung <code>person</code>, <code>iscrowd=0</code>, cao <b>&lt; 32 px</b></td><td>Theo mốc vật nhỏ của COCO (diện tích &lt; 32²).</td></tr>
+<tr><td>Ca bỏ sót</td><td>Không có dự đoán conf ≥ <b>0,30</b> trùng khung nhãn với IoU ≥ <b>0,50</b></td><td>Ngưỡng phổ biến, ghi trong <code>verification_rule</code>.</td></tr>
+<tr><td>Đơn vị đếm</td><td>Ảnh: có lỗi khi có ≥ 1 người nhỏ bị bỏ sót</td><td><code>evaluation_unit = image</code></td></tr>
+<tr><td>Chia tập</td><td>Xáo tên file với seed 2026: <b>500 dev</b>, <b>2.000 pool</b>, không giao nhau</td><td>Chia chỉ theo tên file, chưa nhìn nhãn.</td></tr>
+<tr><td>Baseline</td><td>Ngẫu nhiên K = 50 ảnh trong pool, <code>seed = 16</code></td><td>Đối chứng, chạy lại ra đúng kết quả.</td></tr>
+<tr><td>Proposed</td><td><b>SAHI-diff + độ tin cậy thấp</b>. Điểm mỗi ảnh xếp theo thứ tự ưu tiên:<br>① số người nhỏ mà bản cắt ô 320 px (SAHI) thấy nhưng bản cả ảnh không thấy;<br>② số khung người nhỏ bản cả ảnh có độ tin cậy lưng chừng 0,05–0,30;<br>③ tổng độ tin cậy của ①. Lấy top 50.</td><td>Không cần nhãn. SAHI (Akyon và cộng sự, 2022): phóng to từng vùng giúp thấy vật nhỏ. Tiêu chí ② giúp xếp hạng các ảnh mà SAHI không thấy gì thêm, thay vì lấp theo tên file. <code>seed = null</code> vì tất định.</td></tr>
+<tr><td>Tham số chốt trên dev</td><td>Kích thước ô SAHI ∈ {256, 320, 480}</td><td>Được mở nhãn dev để chọn, không đụng pool.</td></tr>
+</table></div>
+
+<!-- ============ 3 ============ -->
+<h2 id="doi">3. Đội hình và cách làm việc chung</h2>
+<div class="grid4" id="members"></div>
+<div class="box note"><b>Colab không chia sẻ bộ nhớ giữa người dùng.</b> Khi 4 người mở cùng một notebook, mỗi người có <b>runtime riêng</b>; biến của người này không có ở máy người kia. Vì vậy:
+<ul style="margin:6px 0 0;padding-left:20px">
+<li><b>Runtime chính</b> thuộc về <b>Lead</b>. Mọi số liệu nộp bài chỉ lấy từ runtime này, chạy Ô 1 → 11 theo đúng thứ tự.</li>
+<li>Các thành viên <b>soạn và thử ô của mình</b> trên bản sao (File → Save a copy in Drive) với tập nhỏ, ví dụ <code>N_DEV, N_POOL = 30, 60</code>, rồi dán ô đã chạy được vào notebook chung.</li>
+<li>Không ai tải dữ liệu về máy cá nhân và <b>không đẩy ảnh lên GitHub</b>. Ảnh chỉ nằm trên Colab.</li>
+</ul></div>
+<div class="box warn"><b class="h">Nguyên tắc số 1:</b> Trước khi Ô 6 khóa danh sách và Lead commit <code>evidence/locked_lists.txt</code> lên repo, không ai được chạy Ô 7 hay xem nhãn của pool. Chỉ dùng nhãn <b>dev</b> để phát triển và chốt tham số.</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="lich">4. Lịch tổng 120 phút</h2>
+<div class="table-wrap"><table class="wide">
+<tr><th>Thời gian</th><th style="color:var(--c1)">Lead · Điều phối</th><th style="color:var(--c2)">TV2 · Dữ liệu</th><th style="color:var(--c3)">TV3 · Phương pháp</th><th style="color:var(--c4)">TV4 · Đánh giá</th></tr>
+<tr><td class="t">0–15'</td><td colspan="4"><b>Họp cả nhóm:</b> đọc mục 1–3, chốt thiết kế, nhận vai. Lead tạo repo và notebook, chia sẻ quyền Editor.</td></tr>
+<tr><td class="t">15–35'</td><td>Bước 0, dán Ô 2, đọc bài SAHI, viết mục Vấn đề</td><td>Soạn Ô 1, Ô 3, thử trên bản sao; lập bảng giấy phép</td><td>Soạn Ô 4, thử SAHI trên 20 ảnh dev</td><td>Soạn Ô 7, Ô 10; chuẩn bị khung bảng kết quả</td></tr>
+<tr><td class="t">35–60'</td><td>Runtime chính: chạy Ô 1–4, rồi Ô 5 cùng TV3</td><td>Soạn Ô 8; viết mục Dữ liệu và quyền</td><td>Đọc kết quả Ô 5, chốt <code>SLICE</code>, ghi phiên bản thư viện</td><td>Kiểm logic xác minh trên dev bằng mắt (5 ảnh)</td></tr>
+<tr class="lock"><td class="t">60–75'</td><td colspan="4"><b>MỐC KHÓA:</b> Lead chạy Ô 6 (10–15 phút), tải <code>locked_lists.txt</code>, commit lên repo ngay, gửi SHA-256 và thời điểm vào nhóm chat. Sau mốc này không đổi bất kỳ tham số nào.</td></tr>
+<tr><td class="t">75–90'</td><td>Chạy Ô 7, 8, 9 trên runtime chính</td><td>Rà <code>data_manifest.csv</code></td><td>Viết mục Cài đặt và chạy lại</td><td>Kiểm <code>selected.csv</code>, điền bảng kết quả, kiểm tay 10 ảnh</td></tr>
+<tr><td class="t">90–110'</td><td>Chạy Ô 10; ghép README; mục Demo và đóng góp</td><td>Ghi nguồn và giấy phép dưới ảnh minh họa</td><td>Hoàn thiện bước demo chạy lại</td><td>Chọn ảnh, viết Phân tích lỗi</td></tr>
+<tr><td class="t">110–120'</td><td colspan="4"><b>Cả nhóm:</b> Lead chạy Ô 11, đẩy tệp lên repo; cả nhóm đi checklist mục 10, tập 4 câu hỏi demo, Lead gửi link.</td></tr>
+</table></div>
+<p class="small">Nếu Colab không cấp GPU (chạy CPU), giảm <code>N_POOL</code> xuống 800 và chỉ thử 2 kích thước ô ở Ô 5; ghi rõ việc giảm này vào báo cáo.</p>
+
+<!-- ============ 5 ============ -->
+<h2 id="viec">5. Việc chi tiết của từng người</h2>
+<p class="small">Bấm tên để lọc chỉ việc của mình. Mỗi việc có bước cụ thể và sản phẩm phải bàn giao.</p>
+<div class="filters" id="filters"></div>
+<div id="tasks"></div>
+<p><button class="btn" id="reset">Xóa toàn bộ đánh dấu</button></p>
+
+<h3>Sơ đồ bàn giao</h3>
+<div class="flow">
+  <div class="card"><span class="pill" style="--pc:var(--c2)">TV2 → Lead</span><br>Ô 1, 3, 8 đã thử trên bản sao; bảng giấy phép; đoạn Dữ liệu và quyền.</div>
+  <div class="card"><span class="pill" style="--pc:var(--c3)">TV3 → Lead</span><br>Ô 4 đã thử; giá trị <code>SLICE</code> chốt từ Ô 5; ảnh chụp output Ô 5; dòng phiên bản thư viện.</div>
+  <div class="card"><span class="pill" style="--pc:var(--c4)">TV4 → Lead</span><br>Ô 7, 10 đã thử; bảng kết quả; kết quả kiểm tay; đoạn Phân tích lỗi.</div>
+  <div class="card"><span class="pill" style="--pc:var(--c1)">Lead → cả nhóm</span><br>SHA-256 + thời điểm khóa (phút ~75); <code>A_submission.zip</code> sau Ô 11; link repo.</div>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="nb">6. Notebook từng ô</h2>
+<p>Tạo notebook <code>day16_A.ipynb</code> trên Colab, chọn <b>Runtime → Change runtime type → T4 GPU</b>. Dán lần lượt các ô dưới đây. Lead chạy bản chính thức theo thứ tự 1 → 11.</p>
+
+<h3>Chu trình các ô</h3>
+<div class="flow-scroll">
+<svg class="flowsvg" viewBox="0 0 680 690" role="img" aria-labelledby="flowT flowD">
+<title id="flowT">Chu trình các ô notebook Đề A</title>
+<desc id="flowD">Giai đoạn 1: bốn người làm song song trên bản sao. Giai đoạn 2: Lead chạy nối tiếp Ô 1 đến Ô 6 trên runtime chính. Mốc khóa: commit locked_lists.txt. Giai đoạn 3: chạy nối tiếp Ô 7 đến Ô 10, rồi Ô 11 đóng gói và nộp.</desc>
+<defs><marker id="flowArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+<rect class="frame" x="30" y="20" width="620" height="104" rx="12"/>
+<text class="plabel" x="630" y="40" text-anchor="end">Giai đoạn 1 · song song · 0–35'</text>
+<g class="par"><rect x="50" y="56" width="120" height="50" rx="8"/><text class="tt" x="110" y="74" text-anchor="middle">Lead</text><text class="tsub" x="110" y="92" text-anchor="middle">Repo, Ô 2</text></g>
+<g class="par"><rect x="203" y="56" width="120" height="50" rx="8"/><text class="tt" x="263" y="74" text-anchor="middle">TV2</text><text class="tsub" x="263" y="92" text-anchor="middle">Thử Ô 1, 3, 8</text></g>
+<g class="par"><rect x="356" y="56" width="120" height="50" rx="8"/><text class="tt" x="416" y="74" text-anchor="middle">TV3</text><text class="tsub" x="416" y="92" text-anchor="middle">Thử Ô 4</text></g>
+<g class="par"><rect x="509" y="56" width="120" height="50" rx="8"/><text class="tt" x="569" y="74" text-anchor="middle">TV4</text><text class="tsub" x="569" y="92" text-anchor="middle">Soạn Ô 7, 10</text></g>
+
+<path class="arr" d="M340 124 L340 140 L110 140 L110 184" marker-end="url(#flowArrow)"/>
+
+<rect class="frame" x="30" y="152" width="620" height="178" rx="12"/>
+<text class="plabel" x="630" y="172" text-anchor="end">Giai đoạn 2 · runtime Lead · 35–75'</text>
+<g class="run"><rect x="50" y="188" width="120" height="50" rx="8"/><text class="tt" x="110" y="206" text-anchor="middle">Ô 1</text><text class="tsub" x="110" y="224" text-anchor="middle">Cài, tải COCO</text></g>
+<g class="run"><rect x="203" y="188" width="120" height="50" rx="8"/><text class="tt" x="263" y="206" text-anchor="middle">Ô 2</text><text class="tsub" x="263" y="224" text-anchor="middle">Cấu hình</text></g>
+<g class="run"><rect x="356" y="188" width="120" height="50" rx="8"/><text class="tt" x="416" y="206" text-anchor="middle">Ô 3</text><text class="tsub" x="416" y="224" text-anchor="middle">Chia dev/pool</text></g>
+<g class="run"><rect x="509" y="188" width="120" height="50" rx="8"/><text class="tt" x="569" y="206" text-anchor="middle">Ô 4</text><text class="tsub" x="569" y="224" text-anchor="middle">Hàm detector</text></g>
+<line class="arr" x1="172" y1="213" x2="201" y2="213" marker-end="url(#flowArrow)"/>
+<line class="arr" x1="325" y1="213" x2="354" y2="213" marker-end="url(#flowArrow)"/>
+<line class="arr" x1="478" y1="213" x2="507" y2="213" marker-end="url(#flowArrow)"/>
+<path class="arr" d="M569 238 L569 250 L220 250 L220 260" marker-end="url(#flowArrow)"/>
+<g class="run"><rect x="120" y="262" width="200" height="50" rx="8"/><text class="tt" x="220" y="280" text-anchor="middle">Ô 5</text><text class="tsub" x="220" y="298" text-anchor="middle">Chốt SLICE trên dev</text></g>
+<g class="run"><rect x="360" y="262" width="200" height="50" rx="8"/><text class="tt" x="460" y="280" text-anchor="middle">Ô 6</text><text class="tsub" x="460" y="298" text-anchor="middle">Chọn top-50 và khóa</text></g>
+<line class="arr" x1="322" y1="287" x2="358" y2="287" marker-end="url(#flowArrow)"/>
+
+<path class="arr" d="M460 312 L460 352" marker-end="url(#flowArrow)"/>
+<g class="lock"><rect x="140" y="354" width="400" height="56" rx="8"/><text class="tt" x="340" y="373" text-anchor="middle">Mốc khóa: commit locked_lists.txt</text><text class="tsub" x="340" y="393" text-anchor="middle">Chưa thấy commit trên repo thì chưa chạy Ô 7</text></g>
+
+<path class="arr" d="M340 410 L340 432 L110 432 L110 484" marker-end="url(#flowArrow)"/>
+
+<rect class="frame" x="30" y="450" width="620" height="102" rx="12"/>
+<text class="plabel" x="630" y="470" text-anchor="end">Giai đoạn 3 · runtime Lead · 75–110'</text>
+<g class="run"><rect x="50" y="486" width="120" height="50" rx="8"/><text class="tt" x="110" y="504" text-anchor="middle">Ô 7</text><text class="tsub" x="110" y="522" text-anchor="middle">Xác minh</text></g>
+<g class="run"><rect x="203" y="486" width="120" height="50" rx="8"/><text class="tt" x="263" y="504" text-anchor="middle">Ô 8</text><text class="tsub" x="263" y="522" text-anchor="middle">Manifest</text></g>
+<g class="run"><rect x="356" y="486" width="120" height="50" rx="8"/><text class="tt" x="416" y="504" text-anchor="middle">Ô 9</text><text class="tsub" x="416" y="522" text-anchor="middle">Tạo JSON nộp</text></g>
+<g class="run"><rect x="509" y="486" width="120" height="50" rx="8"/><text class="tt" x="569" y="504" text-anchor="middle">Ô 10</text><text class="tsub" x="569" y="522" text-anchor="middle">Ảnh minh họa</text></g>
+<line class="arr" x1="172" y1="511" x2="201" y2="511" marker-end="url(#flowArrow)"/>
+<line class="arr" x1="325" y1="511" x2="354" y2="511" marker-end="url(#flowArrow)"/>
+<line class="arr" x1="478" y1="511" x2="507" y2="511" marker-end="url(#flowArrow)"/>
+
+<path class="arr" d="M569 536 L569 562 L340 562 L340 578" marker-end="url(#flowArrow)"/>
+<g class="run"><rect x="200" y="580" width="280" height="50" rx="8"/><text class="tt" x="340" y="598" text-anchor="middle">Ô 11 · đóng gói và nộp</text><text class="tsub" x="340" y="616" text-anchor="middle">Zip, đẩy repo, gửi link</text></g>
+
+<g class="run"><rect x="50" y="653" width="14" height="14" rx="3"/></g>
+<text class="plabel" x="72" y="660">Runtime chính, nối tiếp</text>
+<g class="par"><rect x="262" y="653" width="14" height="14" rx="3"/></g>
+<text class="plabel" x="284" y="660">Song song trên bản sao</text>
+<g class="lock"><rect x="462" y="653" width="14" height="14" rx="3"/></g>
+<text class="plabel" x="484" y="660">Mốc khóa bắt buộc</text>
+</svg>
+</div>
+<ul class="small">
+<li>Sau Ô 5, nếu kích thước ô tốt nhất khác 320 thì sửa <code>SLICE</code> ở Ô 2, chạy lại <b>Ô 2 → 3 → 4</b>, rồi mới sang Ô 6. Ô 6 in ra <code>SLICE</code> đang dùng để kiểm lại.</li>
+<li>Trong lúc Lead chạy giai đoạn 2 và 3 (Ô 5, Ô 6 mỗi ô 10–15 phút), 3 người còn lại viết phần báo cáo của mình.</li>
+</ul>
+
+<div class="cell-head"><span class="step">Bước 0</span><h3>Chuẩn bị repo</h3><span class="pill" style="--pc:var(--c1)">Lead</span></div>
+<ol>
+<li>Tạo repo GitHub <code>day16-deA-NHOMxx</code>, chép <b>nguyên thư mục mẫu A</b> (README.md, submission.json, data_manifest.csv, evidence/selected.csv). Không đổi tên tệp và tiêu đề cột. Mời 3 thành viên làm collaborator.</li>
+<li>Thêm <code>.gitignore</code>:
+<pre><code>*.zip
+*.pt
+coco/
+__pycache__/
+.ipynb_checkpoints/</code></pre></li>
+<li>Cấu trúc cuối cùng:
+<pre><code>day16-deA-NHOMxx/
+├── README.md              ← đề mẫu + báo cáo nhóm
+├── submission.json        ← Ô 9
+├── data_manifest.csv      ← Ô 8
+├── day16_A.ipynb          ← notebook đã chạy, giữ output
+├── .gitignore
+└── evidence/
+    ├── locked_lists.txt   ← Ô 6, commit NGAY khi khóa
+    ├── selected.csv       ← Ô 7
+    └── fig_*.jpg          ← Ô 10 (≥ 3 ảnh)</code></pre></li>
+</ol>
+
+<div class="cell-head"><span class="step">Ô 1</span><h3>Cài thư viện và tải COCO val2017</h3><span class="pill" style="--pc:var(--c2)">TV2 soạn</span></div>
+<p class="small">Khoảng 1 GB, 2–5 phút. Chép dòng phiên bản in ra vào mục “Cài đặt và chạy lại”.</p>
+<pre><code>!pip -q install ultralytics sahi
+!mkdir -p /content/coco &amp;&amp; cd /content/coco &amp;&amp; \
+  wget -q http://images.cocodataset.org/zips/val2017.zip &amp;&amp; \
+  wget -q http://images.cocodataset.org/annotations/annotations_trainval2017.zip &amp;&amp; \
+  unzip -q val2017.zip &amp;&amp; unzip -q annotations_trainval2017.zip annotations/instances_val2017.json &amp;&amp; \
+  rm val2017.zip annotations_trainval2017.zip
+import ultralytics, sahi, torch, sys
+print('python', sys.version.split()[0], '| ultralytics', ultralytics.__version__,
+      '| sahi', sahi.__version__, '| torch', torch.__version__, '| GPU', torch.cuda.is_available())</code></pre>
+
+<div class="cell-head"><span class="step">Ô 2</span><h3>Cấu hình chung</h3><span class="pill" style="--pc:var(--c1)">Lead</span></div>
+<p class="small">Sửa <code>GROUP_ID</code> và <code>CHECKED_BY</code>. Chỉ được đổi <code>SLICE</code> sau Ô 5, và khi đổi phải chạy lại Ô 2 → 3 → 4. <b>Sau Ô 6 không đổi gì nữa.</b></p>
+<pre><code>import json, random, hashlib, csv, datetime
+from pathlib import Path
+
+ROOT    = Path('/content/coco')
+IMG_DIR = ROOT / 'val2017'
+ANN     = ROOT / 'annotations' / 'instances_val2017.json'
+OUT     = Path('/content/A')                     # thư mục bài nộp
+(OUT / 'evidence').mkdir(parents=True, exist_ok=True)
+
+GROUP_ID   = 'NHOM-XX'          # &lt;-- mã nhóm học viên
+CHECKED_BY = 'Ten-thanh-vien'   # &lt;-- người kiểm quyền dữ liệu (TV2)
+TODAY      = datetime.date.today().isoformat()
+
+SPLIT_SEED    = 2026      # seed chia dev / pool
+BASELINE_SEED = 16        # seed chọn ngẫu nhiên
+N_DEV, N_POOL = 500, 2000 # khi thử trên bản sao: 30, 60
+K             = 50
+CONF, IOU     = 0.30, 0.50    # ngưỡng xác minh
+SMALL_H       = 32            # người nhỏ: cao &lt; 32 px
+LOW           = 0.05          # dải "lưng chừng" [LOW, CONF) cho tiêu chí phụ
+SLICE, OVERLAP = 320, 0.2     # cắt ô SAHI (chốt ở Ô 5)
+WEIGHTS       = 'yolo11n.pt'</code></pre>
+
+<div class="cell-head"><span class="step">Ô 3</span><h3>Chia dev / pool mà chưa mở nhãn</h3><span class="pill" style="--pc:var(--c2)">TV2 soạn</span></div>
+<p class="small">Chỉ chia theo tên file. Phần nhãn bị xóa khỏi bộ nhớ, chỉ giữ thông tin ảnh (giấy phép, URL) cho manifest. Kết quả phải là <code>5000 ảnh | 500 dev | 2000 pool</code>.</p>
+<pre><code>files = sorted(p.name for p in IMG_DIR.glob('*.jpg'))
+rng = random.Random(SPLIT_SEED); rng.shuffle(files)
+dev  = sorted(files[:N_DEV])
+pool = sorted(files[N_DEV:N_DEV + N_POOL])
+assert not set(dev) &amp; set(pool)
+print(len(files), 'ảnh |', len(dev), 'dev |', len(pool), 'pool')
+
+meta = json.load(open(ANN))
+licenses = {l['id']: l for l in meta['licenses']}
+img_info = {im['file_name']: im for im in meta['images']}
+del meta   # bỏ phần nhãn để không "nhìn trộm"</code></pre>
+
+<div class="cell-head"><span class="step">Ô 4</span><h3>Detector cả ảnh, SAHI và hàm tính điểm</h3><span class="pill" style="--pc:var(--c3)">TV3 soạn</span></div>
+<ul class="small">
+<li><code>full_pred</code>: chạy cả ảnh ở ngưỡng rất thấp (0,01) để giữ cả khung lưng chừng. Khi xác minh chỉ dùng khung conf ≥ 0,30 qua <code>hi()</code>.</li>
+<li><code>sliced_pred</code>: cùng mô hình, chạy trên từng ô 320×320 chồng 20%; người nhỏ được phóng to khoảng 2 lần.</li>
+<li><code>score</code>: bộ ba (số người SAHI thấy thêm, số khung lưng chừng, tổng conf). Không dùng nhãn.</li>
+</ul>
+<pre><code>import torch
+from ultralytics import YOLO
+from sahi import AutoDetectionModel
+from sahi.predict import get_sliced_prediction
+
+DEVICE = 'cuda:0' if torch.cuda.is_available() else 'cpu'
+yolo = YOLO(WEIGHTS)
+
+def full_pred(fnames):
+    """{file: [(x1,y1,x2,y2,conf), ...]} lớp person, giữ cả khung conf thấp."""
+    out = {}
+    paths = [str(IMG_DIR / f) for f in fnames]
+    for r in yolo.predict(paths, conf=0.01, iou=0.7, classes=[0], imgsz=640,
+                          device=DEVICE, stream=True, verbose=False):
+        out[Path(r.path).name] = [(*b, c) for b, c in
+                                  zip(r.boxes.xyxy.cpu().tolist(), r.boxes.conf.cpu().tolist())]
+    return out
+
+def hi(boxes):
+    """Khung mà mô hình thực sự 'báo' ở ngưỡng vận hành CONF."""
+    return [b for b in boxes if b[4] &gt;= CONF]
+
+sahi_model = AutoDetectionModel.from_pretrained(
+    model_type='ultralytics', model_path=WEIGHTS, confidence_threshold=CONF, device=DEVICE)
+
+def sliced_pred(fname, slice_size=None):
+    # Đọc SLICE lúc GỌI hàm, không cố định lúc chạy Ô 4 (tham số mặc định của Python
+    # được tính một lần khi def chạy, nên không viết slice_size=SLICE).
+    if slice_size is None:
+        slice_size = SLICE
+    res = get_sliced_prediction(
+        str(IMG_DIR / fname), sahi_model,
+        slice_height=slice_size, slice_width=slice_size,
+        overlap_height_ratio=OVERLAP, overlap_width_ratio=OVERLAP,
+        perform_standard_pred=False, verbose=0)
+    return [(*op.bbox.to_xyxy(), op.score.value)
+            for op in res.object_prediction_list if op.category.id == 0]
+
+def iou(a, b):
+    ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    ua = (a[2]-a[0])*(a[3]-a[1]) + (b[2]-b[0])*(b[3]-b[1]) - inter
+    return inter / ua if ua &gt; 0 else 0.0
+
+def suspicion(full, sliced):
+    """Người nhỏ mà SAHI thấy nhưng bản cả ảnh (ở CONF) không thấy."""
+    full_hi = hi(full)
+    extra = [s for s in sliced
+             if (s[3]-s[1]) &lt; SMALL_H and all(iou(s, f) &lt; IOU for f in full_hi)]
+    return len(extra), round(sum(s[4] for s in extra), 4), extra
+
+def lowconf(full):
+    """Khung người nhỏ mô hình 'thấy lờ mờ' nhưng không đủ tự tin để báo."""
+    return sum(1 for b in full if LOW &lt;= b[4] &lt; CONF and (b[3]-b[1]) &lt; SMALL_H * 1.5)
+
+def score(full, sliced):
+    n, s, _ = suspicion(full, sliced)
+    return (n, lowconf(full), s)
+
+def rank_key(sc):
+    return lambda f: (-sc[f][0], -sc[f][1], -sc[f][2], f)
+
+def has_target_failure(gt_boxes, full):
+    """ĐỊNH NGHĨA LỖI MỤC TIÊU: ≥ 1 người nhỏ không có khung conf ≥ CONF khớp IoU ≥ IOU."""
+    full_hi = hi(full)
+    return any((g[3]-g[1]) &lt; SMALL_H and all(iou(g, f) &lt; IOU for f in full_hi)
+               for g in gt_boxes)
+
+def load_gt(fnames):
+    """Đọc nhãn person (iscrowd=0) cho đúng danh sách ảnh được phép."""
+    ann = json.load(open(ANN))
+    ids = {img_info[f]['id']: f for f in fnames}
+    gt = {f: [] for f in fnames}
+    for a in ann['annotations']:
+        if a['image_id'] in ids and a['category_id'] == 1 and not a['iscrowd']:
+            x, y, w, h = a['bbox']
+            gt[ids[a['image_id']]].append((x, y, x + w, y + h))
+    return gt</code></pre>
+<div class="box warn">Nếu lỗi ở <code>model_type='ultralytics'</code> (SAHI cũ): chạy <code>!pip install -U sahi</code>, rồi Runtime → Restart session và chạy lại từ Ô 1. Bản đã thử: ultralytics 8.4.x, sahi 0.14.1.</div>
+
+<div class="cell-head"><span class="step">Ô 5</span><h3>Chốt kích thước ô trên tập dev</h3><span class="pill" style="--pc:var(--c3)">TV3 + Lead</span></div>
+<p class="small">Được mở nhãn <b>dev</b>, không đụng pool. Khoảng 10–15 phút trên T4. Chọn <code>slice</code> có precision cao nhất, sửa <code>SLICE</code> ở Ô 2 nếu khác 320 rồi chạy lại <b>Ô 2 → 3 → 4</b>. <b>Chụp lại output</b>: đây là bằng chứng nhóm chỉ tinh chỉnh trên dev.</p>
+<pre><code>gt_dev   = load_gt(dev)
+full_dev = full_pred(dev)
+fail_dev = {f: has_target_failure(gt_dev[f], full_dev[f]) for f in dev}
+K_DEV = min(30, len(dev))
+print(f'Tỷ lệ nền trên dev: {sum(fail_dev.values())}/{len(dev)}')
+
+rand_dev = random.Random(BASELINE_SEED).sample(dev, K_DEV)
+print(f'Ngẫu nhiên trên dev: {sum(fail_dev[f] for f in rand_dev)}/{K_DEV}')
+for s in [256, 320, 480]:
+    sc = {f: score(full_dev[f], sliced_pred(f, s)) for f in dev}
+    top = sorted(dev, key=rank_key(sc))[:K_DEV]
+    print(f'slice={s}: precision@{K_DEV} = {sum(fail_dev[f] for f in top)}/{K_DEV}'
+          f' | ảnh có SAHI-diff &gt; 0: {sum(1 for v in sc.values() if v[0] &gt; 0)}')
+del gt_dev
+# -&gt; Chọn slice tốt nhất. Nếu khác 320: sửa SLICE ở Ô 2 rồi chạy lại Ô 2 → 3 → 4 trước Ô 6.</code></pre>
+
+<div class="cell-head"><span class="step">Ô 6</span><h3>Chạy trên pool và KHÓA danh sách</h3><span class="pill" style="--pc:var(--c1)">Lead</span></div>
+<p class="small">Khoảng 10–15 phút. Ngay sau khi chạy: tải <code>locked_lists.txt</code> (thanh Files bên trái → <code>/content/A/evidence</code>), upload lên repo với commit <i>“Lock selection lists before opening pool labels”</i>, và gửi SHA-256 + thời điểm vào nhóm chat.</p>
+<pre><code>print('SLICE dùng để chọn trên pool:', SLICE, 'px  (phải khớp giá trị đã chốt ở Ô 5)')
+full_pool = full_pred(pool)
+sliced_pool, scores = {}, {}
+for i, f in enumerate(pool):
+    sliced_pool[f] = sliced_pred(f, SLICE)
+    scores[f] = score(full_pool[f], sliced_pool[f])
+    if i % 200 == 0: print(i, '/', len(pool))
+
+baseline = random.Random(BASELINE_SEED).sample(pool, K)
+proposed = sorted(pool, key=rank_key(scores))[:K]
+print('Ảnh pool có SAHI-diff &gt; 0:', sum(1 for v in scores.values() if v[0] &gt; 0),
+      '| có khung lưng chừng &gt; 0:', sum(1 for v in scores.values() if v[1] &gt; 0))
+
+lock_rows = [('baseline', r, f) for r, f in enumerate(baseline, 1)] + \
+            [('proposed', r, f) for r, f in enumerate(proposed, 1)]
+lock_text = '\n'.join(f'{m},{r},{f}' for m, r, f in lock_rows)
+(OUT / 'evidence' / 'locked_lists.txt').write_text(lock_text)
+LOCK_HASH = hashlib.sha256(lock_text.encode()).hexdigest()
+LOCK_TIME = datetime.datetime.now().isoformat(timespec='seconds')
+print('SHA-256 danh sách đã khóa:', LOCK_HASH, '| thời điểm', LOCK_TIME)</code></pre>
+<div class="box note">Nhờ tiêu chí phụ ②, kể cả khi số ảnh có SAHI-diff &gt; 0 ít hơn K, các vị trí còn lại vẫn được xếp theo tín hiệu của mô hình. Chỉ khi cả ① và ② đều bằng 0 mới xếp theo tên file; khi đó ghi điều này vào phần giới hạn.</div>
+
+<div class="cell-head"><span class="step">Ô 7</span><h3>Mở nhãn pool, xác minh và tính kết quả</h3><span class="pill" style="--pc:var(--c4)">TV4 soạn · Lead chạy</span></div>
+<pre><code>assert hashlib.sha256((OUT/'evidence'/'locked_lists.txt').read_text().encode()).hexdigest() == LOCK_HASH
+gt_pool = load_gt(pool)
+
+def sid(f): return f'coco-{img_info[f]["id"]}'
+verified = {f: has_target_failure(gt_pool[f], full_pool[f]) for f in set(baseline) | set(proposed)}
+
+with open(OUT / 'evidence' / 'selected.csv', 'w', newline='', encoding='utf-8') as fh:
+    w = csv.writer(fh)
+    w.writerow(['method', 'rank', 'sample_id', 'verified', 'reference'])
+    for m, r, f in lock_rows:
+        w.writerow([m, r, sid(f), str(verified[f]).lower(), 'README.md#doi-chung-va-ket-qua'])
+
+hit_b = sum(verified[f] for f in baseline)
+hit_p = sum(verified[f] for f in proposed)
+base_all = sum(has_target_failure(gt_pool[f], full_pool[f]) for f in pool)
+print(f'Baseline (ngẫu nhiên): {hit_b}/{K} = {100*hit_b/K:.1f}%')
+print(f'Proposed (SAHI-diff) : {hit_p}/{K} = {100*hit_p/K:.1f}%')
+print(f'Chênh lệch: {100*(hit_p-hit_b)/K:+.1f} điểm phần trăm')
+print(f'Tỷ lệ nền toàn pool: {base_all}/{len(pool)} = {100*base_all/len(pool):.1f}%')
+print('Ảnh trùng giữa hai danh sách:', len(set(baseline) &amp; set(proposed)))</code></pre>
+<div class="table-wrap"><table>
+<tr><th>Cách</th><th>Ảnh có lỗi / K</th><th>Tỷ lệ</th></tr>
+<tr><td>Baseline: ngẫu nhiên (seed 16)</td><td>a / 50</td><td>2a %</td></tr>
+<tr><td>Proposed: SAHI-diff (slice …)</td><td>b / 50</td><td>2b %</td></tr>
+<tr><td colspan="3">Chênh lệch = 2(b − a) điểm phần trăm. Nếu a = 0 chỉ báo chênh lệch, không báo “gấp bao nhiêu lần”. Thêm dòng tỷ lệ nền toàn pool để giải thích baseline.</td></tr>
+</table></div>
+
+<div class="cell-head"><span class="step">Ô 8</span><h3>data_manifest.csv</h3><span class="pill" style="--pc:var(--c2)">TV2 soạn · Lead chạy</span></div>
+<pre><code>SHARE_OK = {4, 5, 7, 8}   # CC BY, CC BY-SA, No known copyright, US Gov
+cols = ['sample_id','source_name','source_url','source_version','source_item_id','access_date',
+        'license_ref','rights_status','approved_use','rights_checked_on','rights_checked_by',
+        'share_allowed','transformations','checksum','role','group_id']
+with open(OUT / 'data_manifest.csv', 'w', newline='', encoding='utf-8') as fh:
+    w = csv.writer(fh); w.writerow(cols)
+    for f in sorted(set(baseline) | set(proposed)):
+        im = img_info[f]; lic = licenses[im['license']]
+        w.writerow([sid(f), 'COCO-2017', im['coco_url'], 'val2017', f, TODAY,
+                    f"{lic['name']} ({lic['url']}); annotations CC BY 4.0",
+                    'allowed', 'lab-hoc-tap-phi-thuong-mai', TODAY, CHECKED_BY,
+                    'yes' if im['license'] in SHARE_OK else 'review', 'none',
+                    'sha256:' + hashlib.sha256((IMG_DIR / f).read_bytes()).hexdigest(),
+                    'pool', 'unknown'])
+print('Đã ghi', OUT / 'data_manifest.csv')</code></pre>
+<div class="table-wrap"><table>
+<tr><th>Cột</th><th>Giá trị</th><th>Giải thích</th></tr>
+<tr><td><code>sample_id</code></td><td><code>coco-&lt;image_id&gt;</code></td><td>Khóa nối manifest với selected.csv</td></tr>
+<tr><td><code>source_item_id</code></td><td>Tên file COCO, ví dụ <code>000000000139.jpg</code></td><td>Mã ảnh tại nguồn</td></tr>
+<tr><td><code>rights_status</code></td><td><code>allowed</code></td><td>Mọi giấy phép ảnh COCO cho phép dùng học tập phi thương mại</td></tr>
+<tr><td><code>share_allowed</code></td><td><code>yes</code> với id 4, 5, 7, 8; <code>review</code> với id 1, 2, 3, 6</td><td>NC/ND chưa chắc được đăng lại kèm hình vẽ, nên không dùng làm minh họa</td></tr>
+<tr><td><code>role</code></td><td><code>pool</code></td><td>Ảnh đã chọn bắt buộc thuộc pool</td></tr>
+<tr><td><code>group_id</code></td><td><code>unknown</code></td><td>COCO không có mã cảnh; mỗi ảnh là một ảnh Flickr riêng</td></tr>
+<tr><td><code>transformations</code></td><td><code>none</code></td><td>Không sửa ảnh gốc; resize khi suy luận không lưu ra file</td></tr>
+</table></div>
+
+<div class="cell-head"><span class="step">Ô 9</span><h3>submission.json</h3><span class="pill" style="--pc:var(--c1)">Lead</span></div>
+<pre><code>sub = {
+  "schema": "day16-codex-v1",
+  "group_id": GROUP_ID,
+  "track": "A",
+  "status": "completed",
+  "protocol": {
+    "pool": f"coco-val2017-pool{N_POOL}-seed{SPLIT_SEED}",
+    "evaluation_unit": "image",
+    "baseline": {"name": "Lấy mẫu ngẫu nhiên", "seed": BASELINE_SEED},
+    "proposed": {"name": f"SAHI-diff ({SLICE}px) + khung người nhỏ độ tin cậy {LOW:.2f}-{CONF:.2f}", "seed": None},
+    "split_rule": f"Xáo 5000 ảnh val2017 theo seed {SPLIT_SEED}: {N_DEV} ảnh đầu là dev (chốt kích thước ô), "
+                  f"{N_POOL} ảnh kế tiếp là pool. Mỗi ảnh COCO là một cảnh riêng nên tách theo ảnh.",
+    "verification_rule": f"Khóa 2 danh sách (evidence/locked_lists.txt, SHA-256 {LOCK_HASH[:16]}..., {LOCK_TIME}) "
+                         f"rồi mới mở nhãn COCO. Detector {WEIGHTS} chạy cả ảnh imgsz 640, "
+                         f"ngưỡng tin cậy {CONF:.2f}, IoU {IOU:.2f}.",
+    "k": K,
+    "target_failure": f"Ảnh có ít nhất một người (COCO person, iscrowd=0) cao dưới {SMALL_H} px mà {WEIGHTS} "
+                      f"chạy cả ảnh ở ngưỡng tin cậy {CONF:.2f} không có khung nào khớp IoU ≥ {IOU:.2f}."
+  }
+}
+json.dump(sub, open(OUT / 'submission.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+print(json.dumps(sub, ensure_ascii=False, indent=2))</code></pre>
+<p class="small">Đổi <code>status</code> thành <code>partial</code> nếu chưa xong hết, và ghi bước lỗi, log, hướng sửa trong báo cáo.</p>
+
+<div class="cell-head"><span class="step">Ô 10</span><h3>Ảnh minh họa (≥ 3, cả đúng lẫn sai)</h3><span class="pill" style="--pc:var(--c4)">TV4 soạn · Lead chạy</span></div>
+<p class="small"><b style="color:#1f9a3a">Xanh lá</b> = người nhỏ theo nhãn gốc · <b style="color:#d42318">đỏ</b> = detector cả ảnh (conf ≥ 0,30) · <b style="color:#c99a00">vàng</b> = người SAHI thấy thêm. Chỉ dùng ảnh <code>share_allowed=yes</code>.</p>
+<pre><code>from PIL import Image, ImageDraw
+def draw(f, tag):
+    im = Image.open(IMG_DIR / f).convert('RGB'); d = ImageDraw.Draw(im)
+    for g in gt_pool[f]:
+        if g[3] - g[1] &lt; SMALL_H: d.rectangle(g, outline=(0, 255, 0), width=2)
+    for b in hi(full_pool[f]): d.rectangle(b[:4], outline=(255, 0, 0), width=2)
+    for b in suspicion(full_pool[f], sliced_pool[f])[2]:
+        d.rectangle(b[:4], outline=(255, 255, 0), width=2)
+    out = OUT / 'evidence' / f'fig_{tag}_{sid(f)}.jpg'; im.save(out)
+    lic = licenses[img_info[f]['license']]
+    print(out.name, '| nguồn:', img_info[f]['flickr_url'], '|', lic['name'])
+
+shareable = lambda lst: [f for f in lst if img_info[f]['license'] in SHARE_OK]
+cand = shareable(proposed) + [f for f in shareable(baseline) if f not in proposed]
+tp = [f for f in cand if verified[f]][:2]
+fp = [f for f in cand if not verified[f]][:2]
+for f in tp: draw(f, 'dung')
+for f in fp: draw(f, 'sai')
+assert len(tp) + len(fp) &gt;= 3, 'Chưa đủ 3 ảnh minh họa có quyền chia sẻ'</code></pre>
+<p class="small">Với ca sai, giải thích vì sao: khung vàng là tượng, poster, bóng người không có nhãn; người có nhãn nhưng cao trên 32 px; hoặc IoU giữa hai khung sát 0,5.</p>
+
+<div class="cell-head"><span class="step">Ô 11</span><h3>Đóng gói bài nộp</h3><span class="pill" style="--pc:var(--c1)">Lead</span></div>
+<pre><code>!cd /content &amp;&amp; zip -qr A_submission.zip A &amp;&amp; ls -la A A/evidence
+from google.colab import files; files.download('/content/A_submission.zip')</code></pre>
+
+<!-- ============ 7 ============ -->
+<h2 id="baocao">7. Viết 6 mục báo cáo trong README.md</h2>
+<p>Giữ nguyên phần đề ở trên, chỉ thay các đoạn <code>[...]</code> trong “Khung báo cáo nộp bài”.</p>
+<div class="table-wrap"><table class="wide">
+<tr><th style="width:190px">Mục</th><th style="width:90px">Phụ trách</th><th>Phải có</th></tr>
+<tr><td>Vấn đề và nghiên cứu</td><td><span class="pill" style="--pc:var(--c1)">Lead</span></td><td>Phạm vi: người nhỏ &lt; 32 px trên COCO val2017, YOLO11n chạy cả ảnh. Giả thuyết: ảnh mà SAHI thấy thêm người nhỏ, hoặc có nhiều khung lưng chừng, nhiều khả năng là ảnh bị bỏ sót. Tài liệu: Akyon, Altinuc, Temizel, <i>Slicing Aided Hyper Inference and Fine-tuning for Small Object Detection</i>, ICIP 2022 (arXiv:2202.06934); Lin và cộng sự, <i>Microsoft COCO</i>, ECCV 2014. Lý do chọn: không cần nhãn, dùng lại đúng mô hình đang kiểm tra, dễ chạy lại.</td></tr>
+<tr><td>Dữ liệu và quyền sử dụng</td><td><span class="pill" style="--pc:var(--c2)">TV2</span></td><td>COCO 2017 val, ngày truy cập, cocodataset.org. Nhãn CC BY 4.0; ảnh theo giấy phép Flickr từng ảnh. Chia 500 dev / 2.000 pool, seed 2026; ảnh còn lại không dùng. YOLO11n: AGPL-3.0, dùng học tập. Giới hạn: nhãn COCO có thể thiếu người rất nhỏ; không có mã cảnh; không tự thu dữ liệu, không có người tham gia.</td></tr>
+<tr><td>Cài đặt và chạy lại</td><td><span class="pill" style="--pc:var(--c3)">TV3</span></td><td>Dòng phiên bản từ Ô 1 (python, ultralytics, sahi, torch, GPU). Thứ tự Ô 1 → 11, tham số ở Ô 2. Output của Ô 5 (bảng chốt <code>SLICE</code> trên dev). Bước demo: chạy lại Ô 3 + dòng <code>random.Random(16).sample(pool, 50)</code> ra đúng danh sách baseline; chạy <code>sliced_pred</code> trên 1 ảnh.</td></tr>
+<tr><td>Đối chứng và kết quả</td><td><span class="pill" style="--pc:var(--c4)">TV4</span></td><td>Cùng pool 2.000 ảnh, cùng K = 50, cùng quy tắc xác minh, đơn vị là ảnh. Bảng tử số/mẫu số, tỷ lệ, chênh lệch theo điểm phần trăm, tỷ lệ nền toàn pool. Bằng chứng: <code>evidence/selected.csv</code>, <code>evidence/locked_lists.txt</code> (SHA-256, thời điểm, mã commit khóa), <code>evidence/fig_*.jpg</code>.</td></tr>
+<tr><td>Phân tích lỗi và bước tiếp theo</td><td><span class="pill" style="--pc:var(--c4)">TV4</span></td><td>Ít nhất 1 ca sai trong <code>fig_sai_*</code> và nguyên nhân. Kết quả kiểm tay 10 ảnh. Giới hạn: một mô hình, một cấu hình ô, IoU 0,5 khắt khe với khung vài pixel, nhãn thiếu. Bước tiếp: thử nhiều kích thước ô, <code>imgsz=1280</code>, IoU 0,3, hoặc dùng ảnh tìm được để fine-tune rồi đo lại.</td></tr>
+<tr><td>Demo và đóng góp</td><td><span class="pill" style="--pc:var(--c1)">Lead</span></td><td>Bảng 4 người và việc đã làm; bước đã demo (ví dụ “chạy lại Ô 6 ra đúng SHA-256”); lời giải thích một ca sai.</td></tr>
+</table></div>
+<p class="small">Mẫu bảng đóng góp:</p>
+<pre><code>| Thành viên | Đóng góp |
+| --- | --- |
+| Lead – Họ tên | Thiết kế protocol, runtime chính, khóa danh sách, submission.json, tổng hợp báo cáo |
+| TV2 – Họ tên | Tải dữ liệu, chia tập, kiểm quyền, data_manifest.csv |
+| TV3 – Họ tên | Detector + SAHI, chốt kích thước ô trên dev, hướng dẫn chạy lại |
+| TV4 – Họ tên | Xác minh, tính kết quả, ảnh minh họa, phân tích ca sai |</code></pre>
+
+<!-- ============ 8 ============ -->
+<h2 id="nop">8. Nộp bài</h2>
+<ol>
+<li>Giải nén <code>A_submission.zip</code>, chép đè <code>submission.json</code>, <code>data_manifest.csv</code> và thư mục <code>evidence/</code> vào repo. <b>Không ghi đè</b> <code>locked_lists.txt</code> đã commit ở mốc khóa (nội dung phải giống hệt).</li>
+<li>Thêm notebook: File → Download → .ipynb, <b>giữ output</b>.</li>
+<li>Commit, push. Kiểm thứ tự trong lịch sử git: commit khóa có trước commit chứa <code>selected.csv</code>.</li>
+<li>Cho người chấm xem được: repo public hoặc mời người chấm; Colab để “Anyone with the link – Viewer”. Thử mở bằng cửa sổ ẩn danh.</li>
+<li>Gửi link theo kênh và hạn nộp Lab Coach thông báo.</li>
+</ol>
+
+<!-- ============ 9 ============ -->
+<h2 id="loi">9. Lỗi hay gặp</h2>
+<div class="table-wrap"><table class="wide">
+<tr><th style="width:280px">Hiện tượng</th><th>Cách xử lý</th></tr>
+<tr><td>Chạy rất chậm, <code>GPU False</code></td><td>Đổi runtime sang T4 GPU. Nếu buộc dùng CPU: <code>N_POOL = 800</code>, Ô 5 chỉ thử 2 kích thước ô; ghi vào báo cáo.</td></tr>
+<tr><td>Colab bị ngắt giữa chừng</td><td>Biến mất hết, chạy lại từ Ô 1. Kết quả y hệt vì cố định seed; so SHA-256 với lần trước.</td></tr>
+<tr><td>Thành viên không thấy biến của Lead</td><td>Bình thường: mỗi người có runtime riêng. Chỉ runtime Lead tạo số liệu chính thức.</td></tr>
+<tr><td>Muốn đổi tham số sau khi thấy kết quả pool</td><td><b>Không được</b>, vì đã nhìn nhãn. Nếu thật sự phải đổi: nói rõ trong báo cáo và chia pool mới bằng seed khác.</td></tr>
+<tr><td>Lỗi <code>model_type='ultralytics'</code></td><td><code>!pip install -U sahi</code>, Restart session, chạy lại từ Ô 1.</td></tr>
+<tr><td><code>True</code>/<code>False</code> viết hoa trong CSV</td><td>Code đã dùng <code>.lower()</code>. Nếu sửa tay, đề yêu cầu <code>true</code>/<code>false</code> viết thường.</td></tr>
+<tr><td>Excel làm hỏng tiếng Việt hoặc dấu phẩy</td><td>Không mở rồi lưu bằng Excel. Sửa bằng VS Code, lưu UTF-8.</td></tr>
+<tr><td>sample_id trong selected.csv không có trong manifest</td><td>Chạy Ô 8 sau Ô 7, không sửa tay một trong hai tệp.</td></tr>
+<tr><td>Ô 10 báo chưa đủ 3 ảnh</td><td>Cho <code>tp</code>/<code>fp</code> lấy đến 3 phần tử thay vì 2, hoặc nới thêm ảnh từ baseline.</td></tr>
+</table></div>
+
+<!-- ============ 10 ============ -->
+<h2 id="check">10. Checklist trước khi nộp</h2>
+<div class="card checklist" id="checklist"></div>
+
+<!-- ============ 11 ============ -->
+<h2 id="demo">11. Chuẩn bị demo: ai cũng phải trả lời được</h2>
+<div class="card"><dl class="qa">
+<dt>1. Thế nào là người nhỏ, thế nào là ca bỏ sót?</dt>
+<dd>Người trong nhãn gốc cao dưới 32 px, không phải iscrowd. Bỏ sót khi không có khung YOLO11n chạy cả ảnh với conf ≥ 0,30 và IoU ≥ 0,50. Ảnh có lỗi khi có ít nhất 1 ca bỏ sót.</dd>
+<dt>2. Vì sao dùng ngẫu nhiên làm đối chứng, và vì sao cùng K, cùng pool?</dt>
+<dd>Ngẫu nhiên cho biết tỷ lệ lỗi “tự nhiên” của pool (gần tỷ lệ nền). Cùng K, cùng pool, cùng quy tắc xác minh thì chênh lệch mới phản ánh hiệu quả phương pháp.</dd>
+<dt>3. Làm sao chứng minh chưa xem nhãn pool khi chọn?</dt>
+<dd>Ô 3 xóa nhãn khỏi bộ nhớ; hàm <code>score</code> không đọc nhãn; <code>SLICE</code> chỉ chốt trên dev (output Ô 5). Commit <code>locked_lists.txt</code> có trước commit <code>selected.csv</code>; Ô 7 kiểm SHA-256 trước khi đọc nhãn pool.</dd>
+<dt>4. Giải thích một ca sai</dt>
+<dd>Mở <code>fig_sai_*</code>: khung vàng là tượng/poster/bóng người không có nhãn, hoặc người có nhãn nhưng cao hơn 32 px, hoặc IoU sát 0,5. Hướng tiếp: nhiều kích thước ô, kiểm tay thêm, thử IoU 0,3.</dd>
+<dt>Bước demo trực tiếp</dt>
+<dd>Trên notebook đã chạy: chạy <code>sliced_pred</code> trên một ảnh <code>fig_dung_*</code> để thấy khung vàng; hoặc chạy lại Ô 3 + chọn baseline seed 16 ra đúng danh sách đã khóa.</dd>
+</dl></div>
+
+<footer>Hợp nhất từ hai bản hướng dẫn Đề A. Code đã được kiểm cú pháp; số liệu thật chỉ có khi nhóm chạy trên COCO val2017. Tên thành viên và các ô đã đánh dấu chỉ lưu trên trình duyệt của từng người.</footer>
+</div>
+
+<script>
+const M = {
+  1:{role:"Lead · Điều phối, runtime chính", c:"var(--c1)", desc:"Repo, notebook, Ô 2/6/9/11, khóa danh sách, ghép báo cáo, nộp bài."},
+  2:{role:"TV2 · Dữ liệu và quyền", c:"var(--c2)", desc:"Ô 1/3/8, giấy phép COCO, manifest, mục Dữ liệu và quyền."},
+  3:{role:"TV3 · Phương pháp", c:"var(--c3)", desc:"Ô 4/5, YOLO11n + SAHI, chốt SLICE trên dev, mục Cài đặt."},
+  4:{role:"TV4 · Đánh giá", c:"var(--c4)", desc:"Ô 7/10, xác minh, bảng kết quả, ảnh minh họa, Phân tích lỗi."}
+};
+const PH = [
+  ["p0","0–15'","Họp khởi động"],["p1","15–35'","Soạn và thử từng ô"],["p2","35–60'","Runtime chính chạy Ô 1–5, chốt tham số trên dev"],
+  ["lock","60–75'","MỐC KHÓA danh sách (Ô 6)"],["p3","75–90'","Xác minh bằng nhãn pool (Ô 7–9)"],["p4","90–110'","Minh họa và báo cáo"],["p5","110–120'","Nộp bài và demo"]
+];
+const T = [
+  {id:"a1",m:1,p:"p0",t:"Điều phối họp, tạo repo và notebook",d:["Cả nhóm đọc mục 1–3 (5 phút), thống nhất thiết kế ở mục 2.","Tạo repo theo Bước 0, thêm <code>.gitignore</code>, mời 3 thành viên.","Tạo <code>day16_A.ipynb</code> trên Colab, chọn T4 GPU, chia sẻ quyền Editor cho nhóm.","Nhập tên 4 người ở mục 3."],o:"Repo + notebook chung"},
+  {id:"a2",m:2,p:"p0",t:"Nắm quy tắc dữ liệu và quyền",d:["Đọc bảng “Các cột dễ nhầm” trong README đề.","Ghi nhớ: <code>role=pool</code> cho mọi ảnh đã chọn; <code>share_allowed</code> = yes/no/review; ảnh chưa rõ quyền vào <code>excluded</code>."],o:"Ghi chú quy tắc manifest"},
+  {id:"a3",m:3,p:"p0",t:"Nắm phương pháp SAHI-diff",d:["Hiểu 3 tiêu chí xếp hạng của proposed (mục 2).","Lưu ý: chỉ chốt <code>SLICE</code> trên dev, không đụng pool."],o:"Hiểu thống nhất với nhóm"},
+  {id:"a4",m:4,p:"p0",t:"Nắm định nghĩa lỗi mục tiêu",d:["Thuộc định nghĩa: người nhỏ &lt; 32 px, bỏ sót khi không có khung conf ≥ 0,30 và IoU ≥ 0,50.","Hiểu hàm <code>has_target_failure</code> là định nghĩa duy nhất, dùng chung cho dev và pool."],o:"Định nghĩa thống nhất"},
+
+  {id:"b1",m:1,p:"p1",t:"Dán Ô 2 và viết mục Vấn đề",d:["Dán Ô 2, sửa <code>GROUP_ID</code>, <code>CHECKED_BY</code> (tên TV2).","Đọc tóm tắt bài SAHI (arXiv:2202.06934) và phần vật nhỏ của COCO.","Viết mục <b>Vấn đề và nghiên cứu</b>: phạm vi, giả thuyết, tài liệu, lý do chọn."],o:"Ô 2 trong notebook; mục Vấn đề bản nháp"},
+  {id:"b2",m:2,p:"p1",t:"Soạn Ô 1 và Ô 3, thử trên bản sao",d:["File → Save a copy in Drive; đặt <code>N_DEV, N_POOL = 30, 60</code> để thử nhanh.","Chạy Ô 1 và Ô 3; kiểm in ra đúng số ảnh, dev và pool không giao nhau.","Dán hai ô đã chạy được vào notebook chung."],o:"Ô 1, Ô 3 đã thử"},
+  {id:"b3",m:2,p:"p1",t:"Lập bảng 8 loại giấy phép COCO",d:["In <code>licenses</code> trên bản sao: id → tên → URL.","Đánh dấu id 4, 5, 7, 8 là chia sẻ được (<code>SHARE_OK</code>); id 1, 2, 3, 6 để <code>review</code>.","Ghi thêm: nhãn CC BY 4.0; YOLO11n AGPL-3.0."],o:"Bảng giấy phép cho báo cáo"},
+  {id:"b4",m:3,p:"p1",t:"Soạn Ô 4 và thử SAHI trên 20 ảnh dev",d:["Trên bản sao (sau Ô 1–3), chạy Ô 4.","Thử <code>sliced_pred</code> và <code>score</code> trên 20 ảnh dev; xem số người SAHI thấy thêm có hợp lý không.","Xử lý lỗi phiên bản SAHI nếu có. Dán Ô 4 vào notebook chung."],o:"Ô 4 đã thử"},
+  {id:"b5",m:4,p:"p1",t:"Soạn Ô 7 và Ô 10",d:["Đọc kỹ Ô 7, Ô 10; chuẩn bị sẵn trong notebook chung (chưa chạy).","Chuẩn bị khung bảng kết quả trong README (tử số/mẫu số, tỷ lệ, chênh lệch, tỷ lệ nền)."],o:"Ô 7, Ô 10 trong notebook; khung bảng kết quả"},
+
+  {id:"c1",m:1,p:"p2",t:"Runtime chính: chạy Ô 1 → 4",d:["Chạy tuần tự trên runtime của mình với cấu hình đầy đủ (500/2000).","Kiểm Ô 1 in <code>GPU True</code>; Ô 3 in <code>5000 ảnh | 500 dev | 2000 pool</code>.","Gửi dòng phiên bản cho TV3."],o:"Runtime chính sẵn sàng"},
+  {id:"c2",m:3,p:"p2",t:"Chạy Ô 5 cùng Lead, chốt SLICE",d:["Theo dõi Ô 5 (10–15 phút): tỷ lệ nền dev, ngẫu nhiên trên dev, precision@30 cho 256/320/480.","Chọn <code>slice</code> tốt nhất; nếu khác 320 thì sửa <code>SLICE</code> ở Ô 2 và chạy lại Ô 2 → 3 → 4.","Chụp màn hình output Ô 5 cho báo cáo."],o:"SLICE đã chốt + ảnh chụp output"},
+  {id:"c3",m:2,p:"p2",t:"Soạn Ô 8 và viết mục Dữ liệu và quyền",d:["Kiểm Ô 8 dùng đúng 16 cột theo đúng thứ tự tiêu đề mẫu.","Viết mục <b>Dữ liệu và quyền sử dụng</b> theo mục 7."],o:"Ô 8 sẵn sàng; đoạn báo cáo"},
+  {id:"c4",m:4,p:"p2",t:"Kiểm logic xác minh bằng mắt trên dev",d:["Trên bản sao: lấy 5 ảnh dev có <code>fail_dev=True</code>, mở bằng <code>coco_url</code>.","Xác nhận đúng là có người nhỏ không được khung đỏ nào phủ.","Ghi lại nếu thấy trường hợp nhãn thiếu hoặc lạ."],o:"Xác nhận định nghĩa lỗi hoạt động đúng"},
+  {id:"c5",m:3,p:"p2",t:"Ghi phiên bản và bắt đầu mục Cài đặt",d:["Dán dòng phiên bản Ô 1 vào mục <b>Cài đặt và chạy lại</b>.","Ghi thứ tự chạy, tham số ở Ô 2, kích thước ô đã chốt."],o:"Mục Cài đặt bản nháp"},
+
+  {id:"d1",m:1,p:"lock",t:"Chạy Ô 6 và khóa danh sách",d:["Chạy Ô 6 (10–15 phút). Không chạy Ô 7 trước khi xong các bước dưới.","Tải <code>/content/A/evidence/locked_lists.txt</code>.","Upload lên repo vào <code>evidence/</code>, commit “Lock selection lists before opening pool labels”.","Gửi SHA-256, thời điểm và mã commit vào nhóm chat."],o:"<code>locked_lists.txt</code> đã commit"},
+  {id:"d2",m:2,p:"lock",t:"Kiểm commit khóa trên repo",d:["Mở repo, xác nhận <code>locked_lists.txt</code> có 100 dòng (50 baseline + 50 proposed)."],o:"Xác nhận"},
+  {id:"d3",m:3,p:"lock",t:"Xác nhận tham số không đổi",d:["Đối chiếu Ô 2 trên runtime chính với giá trị đã chốt (<code>SLICE</code>, seed, K, ngưỡng)."],o:"Xác nhận"},
+  {id:"d4",m:4,p:"lock",t:"Xác nhận chưa mở nhãn pool",d:["Chỉ đồng ý chạy Ô 7 khi đã thấy commit khóa trên repo."],o:"Xác nhận bằng lời trong nhóm"},
+
+  {id:"e1",m:1,p:"p3",t:"Chạy Ô 7, 8, 9",d:["Ô 7 phải qua <code>assert</code> SHA-256; gửi dòng tỷ lệ in ra cho TV4.","Ô 8 tạo manifest; Ô 9 tạo submission.json.","Đọc lại JSON: K, ngưỡng, seed, <code>SLICE</code> khớp báo cáo."],o:"selected.csv, data_manifest.csv, submission.json"},
+  {id:"e2",m:4,p:"p3",t:"Kiểm selected.csv và điền bảng kết quả",d:["100 dòng dữ liệu; rank 1–50 riêng mỗi cách; verified viết thường.","Không ảnh dev nào xuất hiện.","Điền bảng: tử số/mẫu số, tỷ lệ, chênh lệch theo điểm phần trăm, tỷ lệ nền pool."],o:"Mục Đối chứng và kết quả"},
+  {id:"e3",m:4,p:"p3",t:"Kiểm tay 10 ảnh",d:["5 ảnh <code>true</code>, 5 ảnh <code>false</code>; mở bằng <code>coco_url</code>.","Ghi ảnh nào mắt người và script không khớp, vì sao."],o:"Bảng kiểm tay cho Phân tích lỗi"},
+  {id:"e4",m:2,p:"p3",t:"Rà data_manifest.csv",d:["Mọi sample_id trong selected.csv có đúng 1 dòng; ảnh trùng hai cách chỉ 1 dòng.","<code>role=pool</code>, checksum có giá trị, <code>rights_checked_by</code> đúng tên.","Mở bằng trình soạn thảo, không lưu bằng Excel."],o:"Manifest đã kiểm"},
+  {id:"e5",m:3,p:"p3",t:"Hoàn thiện mục Cài đặt và chạy lại",d:["Thêm output Ô 5, thời gian chạy thực tế, GPU.","Viết bước demo chạy lại (mục 11)."],o:"Mục Cài đặt hoàn chỉnh"},
+
+  {id:"f1",m:1,p:"p4",t:"Chạy Ô 10 và ghép README",d:["Chạy Ô 10, gửi 3–4 ảnh cho TV4 và TV2.","Ghép đủ 6 mục, xóa mọi dòng <code>[...]</code>, viết mục <b>Demo và đóng góp</b>."],o:"README bản cuối"},
+  {id:"f2",m:4,p:"p4",t:"Viết Phân tích lỗi",d:["Chọn ảnh <code>fig_dung_*</code> và <code>fig_sai_*</code> đưa vào README.","Giải thích ít nhất 1 ca sai; nêu giới hạn và bước tiếp theo (mục 7)."],o:"Mục Phân tích lỗi"},
+  {id:"f3",m:2,p:"p4",t:"Ghi nguồn dưới ảnh minh họa",d:["Dưới mỗi ảnh: tên file COCO, <code>flickr_url</code>, tên giấy phép, ghi “đã vẽ thêm khung”.","Kiểm cả 3 ảnh đều thuộc <code>SHARE_OK</code>."],o:"Ghi nguồn đầy đủ"},
+  {id:"f4",m:3,p:"p4",t:"Chuẩn bị ô demo",d:["Thêm một ô cuối notebook: chạy <code>sliced_pred</code> trên một ảnh <code>fig_dung_*</code> và in khung vàng."],o:"Ô demo sẵn sàng"},
+
+  {id:"g1",m:1,p:"p5",t:"Đóng gói và nộp",d:["Chạy Ô 11; chép tệp vào repo theo mục 8 (không ghi đè locked_lists.txt).","Tải notebook .ipynb giữ output, commit, push.","Mở repo ở cửa sổ ẩn danh; gửi link."],o:"Link đã nộp"},
+  {id:"g2",m:2,p:"p5",t:"Đi checklist và tập demo",d:["Kiểm các mục về manifest và quyền trong checklist.","Tập câu 1–3 ở mục 11."],o:"Sẵn sàng"},
+  {id:"g3",m:3,p:"p5",t:"Tập demo kỹ thuật",d:["Tập chạy ô demo và giải thích SAHI-diff trong 1 phút."],o:"Sẵn sàng"},
+  {id:"g4",m:4,p:"p5",t:"Tập giải thích ca sai",d:["Chuẩn bị 2–3 câu giải thích <code>fig_sai_*</code> và hướng kiểm chứng tiếp."],o:"Sẵn sàng"}
+];
+const CL = [
+  "<code>submission.json</code>: schema = day16-codex-v1, track = A, group_id là mã nhóm, status = completed/partial, k = 50.",
+  "<code>selected.csv</code> có đúng 100 dòng dữ liệu: rank 1–50 cho baseline, 1–50 cho proposed, verified viết thường.",
+  "Mọi sample_id trong selected.csv có trong <code>data_manifest.csv</code> với role = pool; không ảnh dev nào được chọn.",
+  "Commit khóa <code>locked_lists.txt</code> có trước commit chứa <code>selected.csv</code>; nội dung không bị sửa.",
+  "Báo cáo có SHA-256, thời điểm khóa và mã commit khóa.",
+  "Báo cáo có tử số/mẫu số, tỷ lệ, chênh lệch theo điểm phần trăm, tỷ lệ nền pool.",
+  "Báo cáo có output Ô 5 (chốt SLICE trên dev).",
+  "Có ≥ 3 ảnh minh họa, đều share_allowed = yes, ghi nguồn và giấy phép, ít nhất 1 ca sai được giải thích.",
+  "Có ít nhất 1 tài liệu kỹ thuật (bài SAHI).",
+  "README đủ 6 mục, không còn dòng <code>[...]</code>; bảng đóng góp đủ 4 người.",
+  "Notebook .ipynb giữ output; không có ảnh COCO, zip hay trọng số trong repo.",
+  "Link repo/notebook mở được bằng tài khoản ngoài nhóm."
+];
+
+const store = {
+  get(k,d){try{const v=localStorage.getItem("d16a2:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("d16a2:"+k,JSON.stringify(v))}catch(e){}}
+};
+let done = store.get("done",{}), names = store.get("names",{}), filter = "all";
+const short = m => ["","Lead","TV2","TV3","TV4"][m];
+const nm = m => (names[m] && names[m].trim()) ? `${short(m)} · ${names[m]}` : short(m);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+function renderMembers(){
+  const el=document.getElementById("members"); el.innerHTML="";
+  for(const m of [1,2,3,4]){
+    const c=document.createElement("div"); c.className="card member"; c.style.setProperty("--mc",M[m].c);
+    c.innerHTML=`<div class="role">${M[m].role}</div>
+      <input aria-label="Tên ${short(m)}" placeholder="Nhập tên thành viên" value="${esc(names[m]||"")}">
+      <div class="small">${M[m].desc}</div>
+      <div class="bar"><i id="bar${m}"></i></div><div class="small" id="pc${m}"></div>`;
+    c.querySelector("input").addEventListener("input",e=>{names[m]=e.target.value;store.set("names",names);renderFilters();renderTasks()});
+    el.appendChild(c);
+  }
+}
+function renderFilters(){
+  const el=document.getElementById("filters"); el.innerHTML="";
+  [["all","Tất cả"],[1],[2],[3],[4]].forEach(([k,l])=>{
+    const b=document.createElement("button"); b.textContent=l||nm(k); b.setAttribute("aria-pressed",String(filter==k));
+    b.onclick=()=>{filter=k;renderFilters();renderTasks()}; el.appendChild(b);
+  });
+}
+function renderTasks(){
+  const el=document.getElementById("tasks"); el.innerHTML="";
+  for(const [pid,time,name] of PH){
+    const list=T.filter(t=>t.p===pid&&(filter==="all"||t.m==filter)); if(!list.length) continue;
+    const h=document.createElement("div"); h.className="phase";
+    h.innerHTML=`<span class="time">${time}</span><span class="name">${name}</span>`+
+      (pid==="lock"?`<span class="small" style="color:var(--warn)">— sau mốc này không đổi tham số, chưa commit khóa thì chưa chạy Ô 7</span>`:"");
+    el.appendChild(h);
+    for(const t of list){
+      const d=document.createElement("div"); d.className="task"+(done[t.id]?" done":""); d.style.setProperty("--mc",M[t.m].c);
+      d.innerHTML=`<input type="checkbox" ${done[t.id]?"checked":""} aria-label="Đánh dấu xong">
+        <div><div class="who">${esc(nm(t.m))}</div><div class="ttl">${t.t}</div>
+        <ul>${t.d.map(x=>`<li>${x}</li>`).join("")}</ul>
+        <div class="out"><b>Bàn giao:</b> ${t.o}</div></div>`;
+      d.querySelector("input").addEventListener("change",e=>{done[t.id]=e.target.checked;store.set("done",done);d.classList.toggle("done",e.target.checked);progress()});
+      el.appendChild(d);
+    }
+  }
+  progress();
+}
+function progress(){
+  for(const m of [1,2,3,4]){
+    const all=T.filter(t=>t.m===m), n=all.filter(t=>done[t.id]).length;
+    document.getElementById("bar"+m).style.width=(100*n/all.length)+"%";
+    document.getElementById("pc"+m).textContent=`${n}/${all.length} việc đã xong`;
+  }
+}
+function renderChecklist(){
+  const el=document.getElementById("checklist"), cl=store.get("cl",{}); el.innerHTML="";
+  CL.forEach((x,i)=>{const l=document.createElement("label");
+    l.innerHTML=`<input type="checkbox" ${cl[i]?"checked":""}><span>${x}</span>`;
+    l.querySelector("input").onchange=e=>{cl[i]=e.target.checked;store.set("cl",cl)}; el.appendChild(l);});
+}
+document.getElementById("reset").onclick=()=>{if(confirm("Xóa toàn bộ đánh dấu?")){done={};store.set("done",done);store.set("cl",{});renderTasks();renderChecklist()}};
+document.querySelectorAll("pre").forEach(p=>{const b=document.createElement("button");b.className="copy";b.textContent="Copy";
+  b.onclick=()=>{const txt=p.querySelector("code").innerText;
+    const ok=()=>{b.textContent="Đã copy";setTimeout(()=>b.textContent="Copy",1500)};
+    if(navigator.clipboard){navigator.clipboard.writeText(txt).then(ok,()=>{})}};
+  p.appendChild(b)});
+renderMembers();renderFilters();renderTasks();renderChecklist();
+</script>
+</body>
+</html>

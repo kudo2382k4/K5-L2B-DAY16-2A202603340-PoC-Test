@@ -82,7 +82,31 @@ Kết quả ví dụ: đối chứng 0/2, cách của nhóm 1/2, chênh lệch *
 
 ### Vấn đề và nghiên cứu
 
-[Nêu phạm vi, giả thuyết, ít nhất một tài liệu kỹ thuật đáng tin cậy đã đọc và lý do chọn phương pháp.]
+**Phạm vi.** Nhóm tìm ảnh có người nhỏ mà detector bỏ sót trên COCO 2017 `val2017`. Mô hình bị kiểm tra là YOLO11n (Ultralytics), chạy trên cả ảnh với `imgsz=640`.
+
+- **Người nhỏ:** khung `person` có `iscrowd=0` và cao dưới 32 px. Mốc 32 px theo định nghĩa vật thể nhỏ của COCO (diện tích dưới 32²).
+- **Ca bỏ sót:** người nhỏ không khớp với khung dự đoán nào có độ tin cậy ≥ 0,30 và IoU ≥ 0,50.
+- **Đơn vị đếm:** ảnh. Một ảnh có lỗi khi có ít nhất một ca bỏ sót.
+
+**Giả thuyết.** Có hai dấu hiệu cho thấy một ảnh nhiều khả năng chứa người nhỏ bị bỏ sót:
+
+1. Cắt ảnh thành ô nhỏ rồi chạy lại cùng mô hình (SAHI), ô đó thấy thêm người nhỏ mà bản chạy cả ảnh không thấy.
+2. Bản chạy cả ảnh có khung người nhỏ với độ tin cậy lưng chừng (0,05–0,30), tức mô hình "thấy lờ mờ" nhưng không đủ tự tin để báo.
+
+Vì vậy, chọn K = 50 ảnh theo hai dấu hiệu này sẽ cho tỷ lệ ảnh có lỗi cao hơn chọn ngẫu nhiên 50 ảnh từ cùng pool.
+
+**Tài liệu đã đọc.**
+
+- F. C. Akyon, S. O. Altinuc, A. Temizel. *Slicing Aided Hyper Inference and Fine-tuning for Small Object Detection*. ICIP 2022, arXiv:2202.06934. Bài này cho thấy suy luận trên các ô chồng nhau, mỗi ô được phóng to, giúp phát hiện vật nhỏ tốt hơn mà không cần huấn luyện lại. Nhóm dùng chênh lệch giữa suy luận theo ô và suy luận cả ảnh làm tín hiệu nghi bỏ sót.
+- T.-Y. Lin và cộng sự. *Microsoft COCO: Common Objects in Context*. ECCV 2014, arXiv:1405.0312. Nguồn của bộ dữ liệu và định nghĩa vật thể nhỏ.
+- B. Settles. *Active Learning Literature Survey*. Computer Sciences Technical Report 1648, University of Wisconsin–Madison, 2009. Cơ sở cho việc chọn mẫu theo độ không chắc chắn của mô hình (tiêu chí khung độ tin cậy lưng chừng).
+
+**Lý do chọn phương pháp.**
+
+- Không cần nhãn khi chọn, đúng điều kiện giả lập kho chưa gán nhãn.
+- Dùng lại chính mô hình đang kiểm tra, không cần mô hình thứ hai.
+- Cách chọn tất định, chạy lại cho cùng kết quả.
+- Tham số duy nhất cần chốt là kích thước ô SAHI, và tham số này được chọn trên tập dev tách riêng khỏi pool.
 
 ### Dữ liệu và quyền sử dụng
 
