@@ -61,15 +61,37 @@ Precision của slice chọn cao hơn ngẫu nhiên trên dev: 26/30 (86,7%) so 
 - Ảnh val2017 (~815 MB) tải bằng chính Ô 1 trong lần chạy đầu, mất khoảng 5 phút.
 - File nhãn (253 MB) tải trên một kết nối chỉ được 60–300 KB/s, nên TV3 tải lại bằng 16 kết nối song song (khoảng 1,5 phút) rồi chạy lại notebook từ Ô 1.
 
-## Đoạn cho README · mục “Cài đặt và chạy lại” (Lead điền thêm số của runtime chính)
+## Lần chạy chính thức của Lead (main, commit bad77bb → e8f1df4)
+Lead chạy `day16_A_local_run.ipynb` bằng `tools/run_local.py` trên Windows 11 + RTX 4050 Laptop GPU (`python 3.12.10 | ultralytics 8.4.223 | sahi 0.14.1 | torch 2.6.0+cu124`). Mã Ô 2–5 giống bản TV3, trừ hai chỗ không đổi kết quả: `full_pred` chạy theo lô 16 ảnh (tránh hết bộ nhớ GPU) và dòng `DEVICE` không có nhánh `mps`. Tham số Ô 2 trùng hết.
 
-**Môi trường.** «máy/GPU của runtime chính — Lead điền». TV3 đã chạy thử Ô 1 → Ô 5 trên MacBook (CPU/MPS) với python 3.13.7, ultralytics 8.4.222, sahi 0.14.1, torch 2.15.0 (dòng in ở Ô 1). Lead thay bằng dòng phiên bản in ở Ô 1 trên runtime chính. Trọng số `yolo11n.pt` do Ultralytics tải tự động.
+```
+Ô 5 (dev):  nền 65/500 | ngẫu nhiên 5/30 | slice 256: 26/30 (58) | slice 320: 26/30 (47) | slice 480: 25/30 (20)
+Ô 6 (pool): SLICE 320 | SAHI-diff > 0: 195 ảnh | khung lưng chừng > 0: 493 ảnh
+            SHA-256 08c5c2c309e91fa75955683beaceb748858fcfc8eeadd6d459f37348dca95956 | 2026-11-30T17:48:11
+Ô 7 (pool): Baseline 7/50 = 14,0% | Proposed 48/50 = 96,0% | chênh +82,0 điểm % | nền 250/2000 = 12,5% | trùng 1 ảnh
+```
+Thời gian (từ metadata notebook): Ô 5 khoảng 135 s, Ô 6 khoảng 230 s.
 
-**Thứ tự chạy.** Notebook chung chạy Ô 1 → Ô 11 theo thứ tự, chèn Ô 5b ngay trước Ô 6 và Ô 12 (demo) sau Ô 10b; xem `tv3/cells_for_lead.md`. Tham số ở Ô 2: `SPLIT_SEED=2026`, `BASELINE_SEED=16`, `N_DEV=500`, `N_POOL=2000`, `K=50`, `CONF=0.30`, `IOU=0.50`, `SMALL_H=32`, `LOW=0.05`, `SLICE=320`, `OVERLAP=0.2`. Đổi `SLICE` thì phải chạy lại Ô 2–4, và Ô 5b kiểm điều này trước khi khóa.
+Theo quy tắc ghi trước (commit bddc3b6), 256 và 320 hòa 26/30 nên giữ `SLICE=320`, cùng kết luận với lần chạy của TV3 trên Mac. Số ảnh có SAHI-diff > 0 lệch 1 ảnh mỗi cỡ so với Mac (57/46/21), và slice 480 ra 25/30 thay vì 26/30: do khác phần cứng (MPS so với CUDA), không đổi lựa chọn.
 
-**Chốt tham số trên dev (Ô 5).** Chỉ dùng nhãn 500 ảnh dev; tỷ lệ nền 65/500. precision@30: ngẫu nhiên 5/30; slice 256 26/30; slice 320 26/30; slice 480 26/30. Ba cỡ ô hòa nhau nên giữ `SLICE=320` (giá trị chốt trước khi xem dev). Chi tiết trong `tv3/TV3_ket_qua.md` và `tv3/tv3_method.ipynb`.
+Ô 5b và Ô 12 trong `tv3/cells_for_lead.md` **chưa được chèn** vào notebook chung. Ô 5b không còn cần: output Ô 6 in `SLICE 320` và TV3 đã kiểm lại các tham số sau khi chạy (mục dưới). Ô 12 vẫn để trong `cells_for_lead.md`; khi demo dùng ảnh `evidence/fig_dung_coco-364884.jpg` (proposed hạng 7, verified=true), chính là ảnh Ô 12 sẽ chọn.
 
-**Bước chạy lại khi demo.**
-1. Chạy Ô 2, Ô 3, rồi `random.Random(16).sample(pool, 50)`: ra đúng 50 dòng baseline trong `evidence/locked_lists.txt` (5 ảnh đầu: `000000216296.jpg`, `000000279541.jpg`, `000000287545.jpg`, `000000168330.jpg`, `000000247917.jpg`).
-2. Ô 12: chạy `sliced_pred` trên một ảnh đúng của proposed, SAHI thấy thêm người nhỏ (khung vàng) mà bản cả ảnh bỏ sót.
-3. Chạy lại Ô 1 → Ô 6 ra cùng SHA-256 «SHA-256 locked_lists.txt — Lead điền sau Ô 6», vì mọi bước đều cố định seed hoặc tất định.
+## TV3 kiểm lại sau khi Lead chạy (trên nhánh tv3-phuong-phap, đã merge main)
+- SHA-256 `evidence/locked_lists.txt` = `08c5c2c3…95956`, khớp output Ô 6 và `submission.json`. ĐẠT
+- Commit khóa bad77bb (17:48:12) có trước khi Ô 7 chạy (17:48:16 theo metadata). ĐẠT
+- `evidence/selected.csv`: 100 dòng, mỗi cách hạng 1–50, `verified` viết thường `true`/`false`, thứ tự trùng `locked_lists.txt`. ĐẠT
+- Mọi `sample_id` có trong `data_manifest.csv` với `role=pool` (99 ảnh, 1 ảnh trùng). ĐẠT
+- Chia lại từ tên file theo seed 2026: SHA-256 cách chia `8489bfd8…cf60`; không ảnh dev nào trong `selected.csv`; 50 baseline = `random.Random(16).sample(pool, 50)`. ĐẠT
+- Mọi ảnh `verified=true` đều có ít nhất một người nhỏ (< 32 px, iscrowd=0) trong nhãn COCO. ĐẠT
+- `tools/check_manifest.py --images tv3/coco/val2017`: baseline 7/50, proposed 48/50, `KẾT QUẢ: ĐẠT`. ĐẠT
+- `submission.json`: SLICE 320, K 50, seed 16, pool seed 2026, CONF 0.30, IoU 0.50, 32 px. ĐẠT
+- Lưu ý (không phải phần TV3): cột `group_id` trong `data_manifest.csv` là `unknown` ở cả 99 dòng (Ô 8 ghi cứng), trong khi `GROUP_ID='2A202603340'`.
+
+Đoạn “Cài đặt và chạy lại” đã chép vào `README.md` với số của lần chạy chính thức.
+
+## Kịch bản demo 1 phút
+1. **Vấn đề (10 s).** YOLO11n chạy cả ảnh ở 640 px bỏ sót người nhỏ (cao < 32 px). Trong pool 2.000 ảnh COCO, 250 ảnh (12,5%) có lỗi này; chọn ngẫu nhiên 50 ảnh chỉ tìm được khoảng 6 ảnh.
+2. **Cách làm (15 s).** Chạy cùng mô hình trên từng ô 320×320 (SAHI). Người nhỏ được phóng to khoảng 2 lần. Ảnh nào SAHI thấy người nhỏ mà bản cả ảnh không báo thì xếp lên đầu, không cần nhãn.
+3. **Chốt trên dev, không nhìn pool (10 s).** 500 ảnh dev: ngẫu nhiên 5/30, SAHI-diff 26/30. Cỡ ô 320 được chốt ở đây, trước khi chạy pool.
+4. **Kết quả trên pool (15 s).** Khóa danh sách trước khi mở nhãn (SHA-256 `08c5c2c3…`, commit bad77bb). Ngẫu nhiên 7/50 = 14%, SAHI-diff 48/50 = 96%, hơn 82 điểm phần trăm.
+5. **Chạy lại tại chỗ (10 s).** Mở `evidence/fig_dung_coco-364884.jpg`: khán đài trượt tuyết với rất nhiều người nhỏ (khung xanh lá theo nhãn); bản cả ảnh chỉ báo 1 người (khung đỏ), còn SAHI thấy thêm khoảng chục người (khung vàng). Chạy `shasum -a 256 evidence/locked_lists.txt` ra đúng chuỗi đã khóa. Ca sai: `fig_sai_coco-151480.jpg` (proposed hạng 29, verified=false).
